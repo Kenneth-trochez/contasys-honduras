@@ -1,95 +1,65 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/context/AuthContext';
-import { User, Mail, AlertCircle, Lock } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+
+import { useAuth } from '../context/AuthContext';
 
 export function LoginPage() {
   const { login, loading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@contasys.hn');
+  const location = useLocation();
+  const destino = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  if (isAuthenticated) {
-    navigate('/terceros', { replace: true });
-  }
+  if (isAuthenticated) return <Navigate to={destino} replace />;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      await login(email, password);
-      navigate('/terceros', { replace: true });
-    } catch (err: any) {
-      setError(err?.message || 'Credenciales inválidas. Intenta admin@contasys.hn / Admin123!');
+      await login(email.trim(), password);
+      navigate(destino, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No fue posible iniciar sesión.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (isAuthenticated) return null;
-
   return (
-    <div className="login-wrap">
-      <div className="login-card">
+    <main className="login-wrap">
+      <section className="login-card">
         <div className="login-brand">
-          <span className="brand">ContaSys <span>Honduras</span></span>
+          <span className="brand text-dark">ContaSys <span>Honduras</span></span>
         </div>
-        <h2 className="login-title">Iniciar sesión</h2>
-        <p className="login-sub">Accede al módulo de Terceros</p>
-        {error && (
-          <div className="alert alert-danger" role="alert">
-            <AlertCircle size={16} /> {error}
+        <h1 className="login-title">Iniciar sesión</h1>
+        <p className="login-sub">Ingresa tus credenciales para continuar.</p>
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label className="form-label" htmlFor="login-email">Correo electrónico</label>
+            <input id="login-email" className="form-control" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </div>
-        )}
-        <form onSubmit={handleSubmit} className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
-          <div className="field-row">
-            <div className="field">
-              <span>Correo electrónico</span>
-              <div className="input-group">
-                <Mail size={16} strokeWidth={1.5} />
-                <input
-                  type="email"
-                  placeholder="admin@contasys.hn"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
+          <div className="mb-3">
+            <label className="form-label" htmlFor="login-password">Contraseña</label>
+            <input id="login-password" className="form-control" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           </div>
-          <div className="field-row">
-            <div className="field">
-              <span>Contraseña</span>
-              <div className="input-group">
-                <Lock size={16} strokeWidth={1.5} />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-          </div>
-          <div className="form-actions">
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={submitting}
-            >
-              {submitting ? 'Ingresando...' : 'Iniciar sesión'}
-            </button>
-          </div>
+          <button className="btn btn-primary w-100" type="submit" disabled={submitting || loading}>
+            {submitting ? 'Validando...' : 'Iniciar sesión'}
+          </button>
         </form>
-        <div className="creds">
-          <User size={14} strokeWidth={1.5} />{' '}
-          Prueba: <b>admin@contasys.hn</b> / <b>Admin123!</b>
+        <div className="login-forgot-link">
+          <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

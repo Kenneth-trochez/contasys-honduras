@@ -5,11 +5,9 @@ import {
   crearTercero,
   actualizarTercero,
   type TerceroInput,
-  type TipoTercero,
   type EstadoTercero,
-} from '@/api/terceros';
-import { ApiError } from '@/api/client';
-import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from 'lucide-react';
+} from '../api/terceros';
+import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/Icons';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -117,8 +115,10 @@ export function FormularioTercero() {
     }
   };
 
+  if (loading) return <div className="loading">Cargando información del tercero...</div>;
+
   return (
-    <div className="page">
+    <div className="terceros-module page">
       <div className="container">
         <div className="page-header">
           <Link to="/terceros">

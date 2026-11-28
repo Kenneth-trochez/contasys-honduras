@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   listarTerceros,
   cambiarEstadoTercero,
   type Tercero,
-} from '@/api/terceros';
-import { EstadoConfirmDialog } from '@/components/EstadoConfirmDialog';
-import { Search, Edit, EyeOff, Eye, Plus } from 'lucide-react';
+} from '../api/terceros';
+import { EstadoConfirmDialog } from '../components/EstadoConfirmDialog';
+import { Search, Edit, EyeOff, Eye, Plus } from '../components/Icons';
 
 const TIPO_OPTIONS: ('Cliente' | 'Proveedor' | 'Ambos')[] = [
   'Cliente',
@@ -16,7 +16,6 @@ const TIPO_OPTIONS: ('Cliente' | 'Proveedor' | 'Ambos')[] = [
 const ESTADO_OPTIONS: ('Activo' | 'Inactivo')[] = ['Activo', 'Inactivo'];
 
 export function ListadoTerceros() {
-  const navigate = useNavigate();
   const [terceros, setTerceros] = useState<Tercero[]>([]);
   const [filtros, setFiltros] = useState<{
     tipo: string;
@@ -85,7 +84,7 @@ export function ListadoTerceros() {
   );
 
   return (
-    <div className="page">
+    <div className="terceros-module page">
       <div className="container">
         <div className="page-header">
           <div>
@@ -98,6 +97,8 @@ export function ListadoTerceros() {
             </button>
           </Link>
         </div>
+
+        {loading && <div className="alert alert-info" role="status">Cargando terceros...</div>}
 
         {error && (
           <div className="alert alert-danger" role="alert">

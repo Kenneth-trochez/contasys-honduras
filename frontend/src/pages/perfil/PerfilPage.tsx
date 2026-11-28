@@ -1,58 +1,36 @@
+import { useAuth } from '../../context/AuthContext';
+
 const PerfilPage = () => {
+  const { usuario } = useAuth();
+  const nombre = usuario?.nombre_completo || 'Usuario';
+  const inicial = nombre.trim().charAt(0).toUpperCase() || 'U';
+
   return (
     <>
       <div className="app-content-header">
         <div className="container-fluid">
           <h3 className="mb-0">Mi perfil</h3>
-          <p className="text-secondary mb-0 mt-1">
-            Información de la cuenta que utiliza el sistema.
-          </p>
+          <p className="text-secondary mb-0 mt-1">Información de la cuenta que utiliza el sistema.</p>
         </div>
       </div>
-
       <div className="app-content pt-3">
         <div className="container-fluid">
           <div className="row justify-content-center">
             <div className="col-xl-8 col-lg-10">
               <div className="card card-primary card-outline">
-                <div className="card-header">
-                  <h3 className="card-title">Información del usuario</h3>
-                </div>
+                <div className="card-header"><h3 className="card-title">Información del usuario</h3></div>
                 <div className="card-body">
-                  <div className="d-flex flex-column flex-sm-row align-items-center align-items-sm-start gap-3 mb-4">
-                    <div className="profile-avatar" aria-hidden="true">
-                      <i className="bi bi-person-fill" />
-                    </div>
-                    <div className="text-center text-sm-start">
-                      <h4 className="mb-1">Administrador</h4>
-                      <span className="badge text-bg-primary">Rol de ejemplo</span>
-                      <p className="text-secondary small mb-0 mt-2">
-                        Datos provisionales. Se mostrarán los datos reales al integrar la autenticación.
-                      </p>
-                    </div>
+                  <div className="d-flex align-items-center gap-3 mb-4">
+                    <div className="profile-avatar">{inicial}</div>
+                    <div><h4 className="mb-1">{nombre}</h4><span className="badge text-bg-primary">{usuario?.rol?.nombre_rol || 'Sin rol asignado'}</span></div>
                   </div>
-
                   <div className="table-responsive">
-                    <table className="table table-bordered align-middle mb-0">
-                      <tbody>
-                        <tr>
-                          <th scope="row" className="profile-label">Nombre completo</th>
-                          <td>Administrador (provisional)</td>
-                        </tr>
-                        <tr>
-                          <th scope="row" className="profile-label">Correo electrónico</th>
-                          <td className="text-secondary">Pendiente de conectar con la API</td>
-                        </tr>
-                        <tr>
-                          <th scope="row" className="profile-label">Rol</th>
-                          <td>Administrador (provisional)</td>
-                        </tr>
-                        <tr>
-                          <th scope="row" className="profile-label">Estado de sesión</th>
-                          <td><span className="badge text-bg-secondary">Modo de desarrollo</span></td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <table className="table table-bordered align-middle mb-0"><tbody>
+                      <tr><th className="profile-label">Nombre completo</th><td>{nombre}</td></tr>
+                      <tr><th className="profile-label">Correo electrónico</th><td>{usuario?.email || 'No disponible'}</td></tr>
+                      <tr><th className="profile-label">Rol</th><td>{usuario?.rol?.nombre_rol || 'No asignado'}</td></tr>
+                      <tr><th className="profile-label">Estado</th><td>{usuario?.estado || 'Sesión autenticada'}</td></tr>
+                    </tbody></table>
                   </div>
                 </div>
               </div>

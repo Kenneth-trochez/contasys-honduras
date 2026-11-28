@@ -106,7 +106,7 @@ const UsuariosPage = () => {
   };
 
   return (
-    <>
+    <div className="usuarios-module">
       {mensajeExito && (
         <div className="exito-check-overlay">
           <div className="exito-check-card">
@@ -265,7 +265,7 @@ const UsuariosPage = () => {
           onConfirmar={confirmarCambioEstado}
         />
       )}
-    </>
+    </div>
   );
 };
 

@@ -9,6 +9,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'admin-lte/dist/js/adminlte.js';
 
 import './index.css';
+import './styles.css';
 import './App.css';
 import App from './App';
 

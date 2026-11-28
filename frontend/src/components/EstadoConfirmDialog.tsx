@@ -1,4 +1,4 @@
-import type { EstadoTercero } from '@/api/terceros';
+import type { EstadoTercero } from '../api/terceros';
 
 export interface EstadoConfirmDialogProps {
   open: boolean;
