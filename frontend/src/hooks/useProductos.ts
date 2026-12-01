@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { listarProductosActivos } from '../api/inventario';
-import type { ProductoInventario } from '../types/inventario';
+import { listarProductos } from '../api/inventario';
+import type { EstadoProducto, ProductoInventario } from '../types/inventario';
 import { mensajeDeError } from '../utils/inventario';
 
-export const useProductos = () => {
+export const useProductos = (estado?: EstadoProducto) => {
   const [productos, setProductos] = useState<ProductoInventario[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let vigente = true;
-    listarProductosActivos()
+    listarProductos(estado)
       .then((datos) => {
         if (vigente) setProductos(datos);
       })
@@ -24,7 +24,7 @@ export const useProductos = () => {
     return () => {
       vigente = false;
     };
-  }, []);
+  }, [estado]);
 
   // Refleja el stock nuevo sin volver a pedir toda la lista.
   const actualizarProducto = useCallback((actualizado: ProductoInventario) => {

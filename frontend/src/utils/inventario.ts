@@ -1,13 +1,24 @@
-import type { ErrorValidacion, ProductoInventario, ValoresAjuste } from '../types/inventario';
+import type {
+  ErrorValidacion,
+  ProductoInventario,
+  TipoMovimiento,
+  ValoresMovimiento,
+} from '../types/inventario';
+
+export const TIPOS_MOVIMIENTO: TipoMovimiento[] = ['Entrada', 'Salida', 'Ajuste'];
 
 export const MAX_MOTIVO = 255;
+
+export const formatearFecha = (fecha: string): string =>
+  new Date(fecha).toLocaleString('es-HN', { dateStyle: 'short', timeStyle: 'short' });
 
 export const mensajeDeError = (error: unknown, porDefecto: string): string =>
   error instanceof Error ? error.message : porDefecto;
 
 // Mismas reglas que aplica el backend, para avisar antes de enviar.
-export const validarAjuste = (
-  valores: ValoresAjuste,
+export const validarMovimiento = (
+  tipo: TipoMovimiento,
+  valores: ValoresMovimiento,
   producto: ProductoInventario | undefined,
 ): ErrorValidacion | null => {
   if (!producto) return { campo: 'idProducto', mensaje: 'Selecciona un producto.' };
@@ -18,11 +29,18 @@ export const validarAjuste = (
   if (valores.cantidad.trim() === '' || !Number.isFinite(cantidad)) {
     return errorCantidad('Ingresa una cantidad válida.');
   }
-  if (cantidad === 0) return errorCantidad('La cantidad del ajuste no puede ser 0.');
 
   const stock = Number(producto.stockActual);
-  if (stock + cantidad < 0) {
-    return errorCantidad(`El ajuste dejaría el stock en negativo (stock actual: ${stock}).`);
+  if (tipo === 'Ajuste') {
+    if (cantidad === 0) return errorCantidad('La cantidad del ajuste no puede ser 0.');
+    if (stock + cantidad < 0) {
+      return errorCantidad(`El ajuste dejaría el stock en negativo (stock actual: ${stock}).`);
+    }
+  } else {
+    if (cantidad <= 0) return errorCantidad('La cantidad debe ser mayor que 0.');
+    if (tipo === 'Salida' && cantidad > stock) {
+      return errorCantidad(`Stock insuficiente (stock actual: ${stock}).`);
+    }
   }
 
   if (valores.motivo.length > MAX_MOTIVO) {
