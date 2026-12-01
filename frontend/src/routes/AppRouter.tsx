@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../layouts/AdminLayout';
 import DashboardPage from '../pages/dashboard/DashboardPage';
+import AjusteInventarioPage from '../pages/inventario/AjusteInventarioPage';
 import PerfilPage from '../pages/perfil/PerfilPage';
 import UsuariosPage from '../pages/usuarios/UsuariosPage';
 import { LoginPage } from '../pages/Login';
@@ -30,6 +31,9 @@ const AppRouter = () => (
           <Route path="terceros" element={<ListadoTerceros />} />
           <Route path="terceros/nuevo" element={<FormularioTercero />} />
           <Route path="terceros/:id/editar" element={<FormularioTercero />} />
+
+          <Route path="inventario" element={<Navigate to="/inventario/ajuste" replace />} />
+          <Route path="inventario/ajuste" element={<AjusteInventarioPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
