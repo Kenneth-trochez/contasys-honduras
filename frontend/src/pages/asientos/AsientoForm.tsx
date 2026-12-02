@@ -1,22 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { Asiento, DatosAsiento } from './asientosUtil';
-
-interface CuentaOpcion {
-  idCuenta: number;
-  codigo: string;
-  nombre: string;
-}
-
-// DATOS DE PRUEBA: luego vienen de GET /api/cuentas (solo activas con aceptaMovimientos = true)
-const cuentasPrueba: CuentaOpcion[] = [
-  { idCuenta: 3, codigo: '1.1.01', nombre: 'Caja general' },
-  { idCuenta: 4, codigo: '1.1.02', nombre: 'Bancos' },
-  { idCuenta: 6, codigo: '2.1.01', nombre: 'Proveedores' },
-  { idCuenta: 7, codigo: '3.1.01', nombre: 'Capital social' },
-  { idCuenta: 8, codigo: '4.1.01', nombre: 'Ventas' },
-  { idCuenta: 9, codigo: '5.1.01', nombre: 'Gastos de administración' },
-];
+import type { Asiento, AsientoInput } from '../../api/asientos';
+import type { Cuenta } from '../../api/cuentas';
+import { aNumero } from './asientosUtil';
 
 interface Linea {
   clave: number;
@@ -27,11 +13,22 @@ interface Linea {
 
 interface AsientoFormProps {
   asientoInicial?: Asiento;
-  onGuardar: (datos: DatosAsiento) => void;
+  // Solo cuentas activas que aceptan movimientos
+  cuentas: Cuenta[];
+  enviando: boolean;
+  onGuardar: (datos: AsientoInput) => void;
   onCancelar: () => void;
 }
 
 const lineaVacia = (clave: number): Linea => ({ clave, idCuenta: '', debe: '', haber: '' });
+
+// Fecha local (no UTC) en formato yyyy-mm-dd
+const hoy = () => {
+  const d = new Date();
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  const dia = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mes}-${dia}`;
+};
 
 // Se trabaja en centavos para evitar errores de decimales al comparar Debe y Haber
 const aCentavos = (valor: string) => Math.round((parseFloat(valor) || 0) * 100);
@@ -39,19 +36,23 @@ const aCentavos = (valor: string) => Math.round((parseFloat(valor) || 0) * 100);
 const formatear = (centavos: number) =>
   `L ${(centavos / 100).toLocaleString('es-HN', { minimumFractionDigits: 2 })}`;
 
-const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps) => {
+const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar }: AsientoFormProps) => {
   const [fechaAsiento, setFechaAsiento] = useState(
-    () => asientoInicial?.fechaAsiento ?? new Date().toISOString().slice(0, 10),
+    () => asientoInicial?.fechaAsiento.slice(0, 10) ?? hoy(),
   );
   const [concepto, setConcepto] = useState(asientoInicial?.concepto ?? '');
   const [lineas, setLineas] = useState<Linea[]>(() =>
     asientoInicial
-      ? asientoInicial.detalles.map((d, i) => ({
-          clave: i + 1,
-          idCuenta: String(d.idCuenta),
-          debe: d.debe > 0 ? String(d.debe) : '',
-          haber: d.haber > 0 ? String(d.haber) : '',
-        }))
+      ? asientoInicial.detalles.map((d, i) => {
+          const debe = aNumero(d.debe);
+          const haber = aNumero(d.haber);
+          return {
+            clave: i + 1,
+            idCuenta: String(d.idCuenta),
+            debe: debe > 0 ? String(debe) : '',
+            haber: haber > 0 ? String(haber) : '',
+          };
+        })
       : [lineaVacia(1), lineaVacia(2)],
   );
   const [siguienteClave, setSiguienteClave] = useState(
@@ -72,7 +73,7 @@ const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps
       const haber = aCentavos(l.haber);
       return l.idCuenta !== '' && debe > 0 !== haber > 0;
     });
-  const puedeEnviar = datosCompletos && lineasValidas && cuadra;
+  const puedeEnviar = datosCompletos && lineasValidas && cuadra && !enviando;
 
   const actualizarLinea = (clave: number, campo: 'idCuenta' | 'debe' | 'haber', valor: string) => {
     setLineas((prev) => prev.map((l) => (l.clave === clave ? { ...l, [campo]: valor } : l)));
@@ -94,16 +95,11 @@ const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps
     onGuardar({
       fechaAsiento,
       concepto: concepto.trim(),
-      detalles: lineas.map((l) => {
-        const cuenta = cuentasPrueba.find((c) => String(c.idCuenta) === l.idCuenta);
-        return {
-          idCuenta: Number(l.idCuenta),
-          codigoCuenta: cuenta?.codigo ?? '',
-          nombreCuenta: cuenta?.nombre ?? '',
-          debe: aCentavos(l.debe) / 100,
-          haber: aCentavos(l.haber) / 100,
-        };
-      }),
+      detalles: lineas.map((l) => ({
+        idCuenta: Number(l.idCuenta),
+        debe: aCentavos(l.debe) / 100,
+        haber: aCentavos(l.haber) / 100,
+      })),
     });
   };
 
@@ -117,6 +113,13 @@ const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps
         </div>
 
         <div className="card-body">
+          {!asientoInicial && (
+            <div className="alert alert-secondary">
+              <i className="bi bi-info-circle me-2" />
+              Al guardar, el asiento se registra con estado Publicado.
+            </div>
+          )}
+
           <div className="row g-3 mb-4">
             <div className="col-md-3">
               <label className="form-label" htmlFor="fechaAsiento">Fecha *</label>
@@ -161,7 +164,7 @@ const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps
                         onChange={(e) => actualizarLinea(linea.clave, 'idCuenta', e.target.value)}
                       >
                         <option value="">Seleccione una cuenta</option>
-                        {cuentasPrueba.map((cuenta) => (
+                        {cuentas.map((cuenta) => (
                           <option key={cuenta.idCuenta} value={cuenta.idCuenta}>
                             {cuenta.codigo} - {cuenta.nombre}
                           </option>
@@ -228,9 +231,9 @@ const AsientoForm = ({ asientoInicial, onGuardar, onCancelar }: AsientoFormProps
 
         <div className="card-footer d-flex gap-2">
           <button type="submit" className="btn btn-primary" disabled={!puedeEnviar}>
-            {asientoInicial ? 'Guardar cambios' : 'Guardar asiento'}
+            {enviando ? 'Guardando...' : asientoInicial ? 'Guardar cambios' : 'Guardar asiento'}
           </button>
-          <button type="button" className="btn btn-outline-secondary" onClick={onCancelar}>
+          <button type="button" className="btn btn-outline-secondary" onClick={onCancelar} disabled={enviando}>
             Cancelar
           </button>
         </div>

@@ -1,20 +1,45 @@
 import { useState } from 'react';
-import { claseEstado, formatearMonto, totalDebe, totalHaber } from './asientosUtil';
-import type { Asiento, EstadoAsiento } from './asientosUtil';
+import type { Asiento, EstadoAsiento } from '../../api/asientos';
+import type { Cuenta } from '../../api/cuentas';
+import {
+  aNumero,
+  claseEstado,
+  etiquetaCuenta,
+  formatearMonto,
+  totalDebe,
+  totalHaber,
+} from './asientosUtil';
 
 interface AsientoDetalleProps {
   asiento: Asiento;
+  cuentas: Cuenta[];
+  puedeGestionar: boolean;
+  ocupado: boolean;
   onVolver: () => void;
   onEditar: () => void;
   onCambiarEstado: (estado: EstadoAsiento) => void;
 }
 
-const AsientoDetalle = ({ asiento, onVolver, onEditar, onCambiarEstado }: AsientoDetalleProps) => {
+const VERBO: Record<EstadoAsiento, string> = {
+  Publicado: 'publicar',
+  Borrador: 'pasar a borrador',
+  Anulado: 'anular',
+};
+
+const AsientoDetalle = ({
+  asiento,
+  cuentas,
+  puedeGestionar,
+  ocupado,
+  onVolver,
+  onEditar,
+  onCambiarEstado,
+}: AsientoDetalleProps) => {
   const [pendiente, setPendiente] = useState<EstadoAsiento | null>(null);
 
-  const puedeEditar = asiento.estado === 'Borrador';
-  const puedePublicar = asiento.estado === 'Borrador';
-  const puedeAnular = asiento.estado !== 'Anulado';
+  const esBorrador = asiento.estado === 'Borrador';
+  const esPublicado = asiento.estado === 'Publicado';
+  const esAnulado = asiento.estado === 'Anulado';
 
   const confirmar = () => {
     if (pendiente !== null) onCambiarEstado(pendiente);
@@ -32,7 +57,7 @@ const AsientoDetalle = ({ asiento, onVolver, onEditar, onCambiarEstado }: Asient
         <div className="row mb-4">
           <div className="col-md-3">
             <strong>Fecha</strong>
-            <div>{asiento.fechaAsiento}</div>
+            <div>{asiento.fechaAsiento.slice(0, 10)}</div>
           </div>
           <div className="col-md-9">
             <strong>Concepto</strong>
@@ -52,11 +77,13 @@ const AsientoDetalle = ({ asiento, onVolver, onEditar, onCambiarEstado }: Asient
             <tbody>
               {asiento.detalles.map((detalle) => (
                 <tr key={detalle.idDetalleAsiento}>
-                  <td>
-                    {detalle.codigoCuenta} - {detalle.nombreCuenta}
+                  <td>{etiquetaCuenta(cuentas, detalle.idCuenta)}</td>
+                  <td className="text-end">
+                    {aNumero(detalle.debe) > 0 ? formatearMonto(aNumero(detalle.debe)) : ''}
                   </td>
-                  <td className="text-end">{detalle.debe > 0 ? formatearMonto(detalle.debe) : ''}</td>
-                  <td className="text-end">{detalle.haber > 0 ? formatearMonto(detalle.haber) : ''}</td>
+                  <td className="text-end">
+                    {aNumero(detalle.haber) > 0 ? formatearMonto(aNumero(detalle.haber)) : ''}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -74,10 +101,9 @@ const AsientoDetalle = ({ asiento, onVolver, onEditar, onCambiarEstado }: Asient
           <div className="alert alert-warning mt-3 mb-0">
             <div className="mb-2">
               <i className="bi bi-exclamation-triangle me-2" />
-              ¿Confirma que desea {pendiente === 'Publicado' ? 'publicar' : 'anular'} el asiento{' '}
-              {asiento.numeroAsiento}?
+              ¿Confirma que desea {VERBO[pendiente]} el asiento {asiento.numeroAsiento}?
             </div>
-            <button type="button" className="btn btn-warning btn-sm me-2" onClick={confirmar}>
+            <button type="button" className="btn btn-warning btn-sm me-2" onClick={confirmar} disabled={ocupado}>
               Sí, confirmar
             </button>
             <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setPendiente(null)}>
@@ -93,26 +119,34 @@ const AsientoDetalle = ({ asiento, onVolver, onEditar, onCambiarEstado }: Asient
           Volver al listado
         </button>
 
-        <div className="d-flex gap-2">
-          {puedeEditar && (
-            <button type="button" className="btn btn-outline-primary" onClick={onEditar}>
-              <i className="bi bi-pencil me-1" />
-              Editar
-            </button>
-          )}
-          {puedePublicar && (
-            <button type="button" className="btn btn-success" onClick={() => setPendiente('Publicado')}>
-              <i className="bi bi-check-circle me-1" />
-              Publicar
-            </button>
-          )}
-          {puedeAnular && (
-            <button type="button" className="btn btn-outline-danger" onClick={() => setPendiente('Anulado')}>
-              <i className="bi bi-x-circle me-1" />
-              Anular
-            </button>
-          )}
-        </div>
+        {puedeGestionar && (
+          <div className="d-flex gap-2">
+            {esBorrador && (
+              <button type="button" className="btn btn-outline-primary" onClick={onEditar} disabled={ocupado}>
+                <i className="bi bi-pencil me-1" />
+                Editar
+              </button>
+            )}
+            {esBorrador && (
+              <button type="button" className="btn btn-success" onClick={() => setPendiente('Publicado')} disabled={ocupado}>
+                <i className="bi bi-check-circle me-1" />
+                Publicar
+              </button>
+            )}
+            {esPublicado && (
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setPendiente('Borrador')} disabled={ocupado}>
+                <i className="bi bi-arrow-counterclockwise me-1" />
+                Volver a borrador
+              </button>
+            )}
+            {!esAnulado && (
+              <button type="button" className="btn btn-outline-danger" onClick={() => setPendiente('Anulado')} disabled={ocupado}>
+                <i className="bi bi-x-circle me-1" />
+                Anular
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

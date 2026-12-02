@@ -1,104 +1,126 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  actualizarAsiento,
+  cambiarEstadoAsiento,
+  crearAsiento,
+  listarAsientos,
+} from '../../api/asientos';
+import type { Asiento, AsientoInput, EstadoAsiento } from '../../api/asientos';
+import { listarCuentas } from '../../api/cuentas';
+import type { Cuenta } from '../../api/cuentas';
+import { useAuth } from '../../context/AuthContext';
 import AsientoDetalle from './AsientoDetalle';
 import AsientoForm from './AsientoForm';
-import { claseEstado, formatearMonto, totalDebe, totalHaber } from './asientosUtil';
-import type { Asiento, DatosAsiento, EstadoAsiento } from './asientosUtil';
-
-// DATOS DE PRUEBA: luego se reemplazan por los datos reales del backend
-const asientosPrueba: Asiento[] = [
-  {
-    idAsiento: 1, numeroAsiento: 'AS-0001', fechaAsiento: '2026-11-02', concepto: 'Aporte inicial de capital', estado: 'Publicado',
-    detalles: [
-      { idDetalleAsiento: 1, idCuenta: 4, codigoCuenta: '1.1.02', nombreCuenta: 'Bancos', debe: 50000, haber: 0 },
-      { idDetalleAsiento: 2, idCuenta: 7, codigoCuenta: '3.1.01', nombreCuenta: 'Capital social', debe: 0, haber: 50000 },
-    ],
-  },
-  {
-    idAsiento: 2, numeroAsiento: 'AS-0002', fechaAsiento: '2026-11-05', concepto: 'Compra de mercadería al crédito', estado: 'Publicado',
-    detalles: [
-      { idDetalleAsiento: 3, idCuenta: 9, codigoCuenta: '5.1.01', nombreCuenta: 'Gastos de administración', debe: 12500, haber: 0 },
-      { idDetalleAsiento: 4, idCuenta: 6, codigoCuenta: '2.1.01', nombreCuenta: 'Proveedores', debe: 0, haber: 12500 },
-    ],
-  },
-  {
-    idAsiento: 3, numeroAsiento: 'AS-0003', fechaAsiento: '2026-11-10', concepto: 'Venta de contado', estado: 'Borrador',
-    detalles: [
-      { idDetalleAsiento: 5, idCuenta: 3, codigoCuenta: '1.1.01', nombreCuenta: 'Caja general', debe: 8300, haber: 0 },
-      { idDetalleAsiento: 6, idCuenta: 8, codigoCuenta: '4.1.01', nombreCuenta: 'Ventas', debe: 0, haber: 8300 },
-    ],
-  },
-  {
-    idAsiento: 4, numeroAsiento: 'AS-0004', fechaAsiento: '2026-11-15', concepto: 'Pago de servicios públicos', estado: 'Borrador',
-    detalles: [
-      { idDetalleAsiento: 7, idCuenta: 9, codigoCuenta: '5.1.01', nombreCuenta: 'Gastos de administración', debe: 2100, haber: 0 },
-      { idDetalleAsiento: 8, idCuenta: 3, codigoCuenta: '1.1.01', nombreCuenta: 'Caja general', debe: 0, haber: 2100 },
-    ],
-  },
-  {
-    idAsiento: 5, numeroAsiento: 'AS-0005', fechaAsiento: '2026-11-18', concepto: 'Asiento registrado por error', estado: 'Anulado',
-    detalles: [
-      { idDetalleAsiento: 9, idCuenta: 3, codigoCuenta: '1.1.01', nombreCuenta: 'Caja general', debe: 1500, haber: 0 },
-      { idDetalleAsiento: 10, idCuenta: 8, codigoCuenta: '4.1.01', nombreCuenta: 'Ventas', debe: 0, haber: 1500 },
-    ],
-  },
-];
+import {
+  claseEstado,
+  formatearMonto,
+  mensajeDeError,
+  puedeGestionar,
+  totalDebe,
+  totalHaber,
+} from './asientosUtil';
 
 const AsientosPage = () => {
-  const [asientos, setAsientos] = useState<Asiento[]>(asientosPrueba);
+  const { usuario } = useAuth();
+  const gestiona = puedeGestionar(usuario?.rol?.nombre_rol);
+
+  const [asientos, setAsientos] = useState<Asiento[]>([]);
+  const [cuentas, setCuentas] = useState<Cuenta[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
   const [creando, setCreando] = useState(false);
   const [editando, setEditando] = useState(false);
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
 
+  const cargarDatos = useCallback(async () => {
+    try {
+      const [listaAsientos, listaCuentas] = await Promise.all([listarAsientos(), listarCuentas()]);
+      setAsientos(listaAsientos);
+      setCuentas(listaCuentas);
+      setErrorCarga(null);
+    } catch (error) {
+      setErrorCarga(mensajeDeError(error));
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void cargarDatos();
+  }, [cargarDatos]);
+
   const seleccionado = asientos.find((a) => a.idAsiento === seleccionadoId) ?? null;
-
-  const siguienteIdDetalle = () =>
-    Math.max(0, ...asientos.flatMap((a) => a.detalles.map((d) => d.idDetalleAsiento))) + 1;
-
-  const cambiarEstado = (idAsiento: number, estado: EstadoAsiento) => {
-    setAsientos((prev) => prev.map((a) => (a.idAsiento === idAsiento ? { ...a, estado } : a)));
-  };
-
-  const guardarNuevo = (datos: DatosAsiento) => {
-    const idAsiento = Math.max(0, ...asientos.map((a) => a.idAsiento)) + 1;
-    const primerIdDetalle = siguienteIdDetalle();
-    const nuevo: Asiento = {
-      idAsiento,
-      numeroAsiento: `AS-${String(idAsiento).padStart(4, '0')}`,
-      fechaAsiento: datos.fechaAsiento,
-      concepto: datos.concepto,
-      estado: 'Borrador',
-      detalles: datos.detalles.map((d, i) => ({ ...d, idDetalleAsiento: primerIdDetalle + i })),
-    };
-    setAsientos((prev) => [...prev, nuevo]);
-    setCreando(false);
-  };
-
-  const guardarEdicion = (idAsiento: number, datos: DatosAsiento) => {
-    const primerIdDetalle = siguienteIdDetalle();
-    setAsientos((prev) =>
-      prev.map((a) =>
-        a.idAsiento === idAsiento
-          ? {
-              ...a,
-              fechaAsiento: datos.fechaAsiento,
-              concepto: datos.concepto,
-              detalles: datos.detalles.map((d, i) => ({ ...d, idDetalleAsiento: primerIdDetalle + i })),
-            }
-          : a,
-      ),
-    );
-    setEditando(false);
-  };
-
+  // Solo cuentas activas que aceptan movimientos
+  const cuentasMovimiento = cuentas.filter((c) => c.estado === 'Activo' && Boolean(c.aceptaMovimientos));
   const enListado = !creando && !editando && seleccionado === null;
+
+  const limpiarAvisos = () => {
+    setErrorAccion(null);
+    setMensaje(null);
+  };
+
+  const guardarNuevo = async (datos: AsientoInput) => {
+    setEnviando(true);
+    limpiarAvisos();
+    try {
+      await crearAsiento(datos);
+      await cargarDatos();
+      setCreando(false);
+      setMensaje('Asiento registrado correctamente.');
+    } catch (error) {
+      setErrorAccion(mensajeDeError(error));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const guardarEdicion = async (idAsiento: number, datos: AsientoInput) => {
+    setEnviando(true);
+    limpiarAvisos();
+    try {
+      await actualizarAsiento(idAsiento, datos);
+      await cargarDatos();
+      setEditando(false);
+      setMensaje('Asiento actualizado correctamente.');
+    } catch (error) {
+      setErrorAccion(mensajeDeError(error));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const cambiarEstado = async (idAsiento: number, estado: EstadoAsiento) => {
+    setEnviando(true);
+    limpiarAvisos();
+    try {
+      await cambiarEstadoAsiento(idAsiento, estado);
+      await cargarDatos();
+      setMensaje(`El asiento quedó en estado ${estado}.`);
+    } catch (error) {
+      setErrorAccion(mensajeDeError(error));
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   return (
     <>
       <div className="app-content-header">
         <div className="container-fluid d-flex justify-content-between align-items-center">
           <h3 className="mb-0">Asientos contables</h3>
-          {enListado && (
-            <button type="button" className="btn btn-primary" onClick={() => setCreando(true)}>
+          {enListado && gestiona && !cargando && errorCarga === null && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                limpiarAvisos();
+                setCreando(true);
+              }}
+            >
               <i className="bi bi-plus-lg me-1" />
               Nuevo asiento
             </button>
@@ -108,78 +130,137 @@ const AsientosPage = () => {
 
       <div className="app-content">
         <div className="container-fluid">
-          <div className="alert alert-info">
-            <i className="bi bi-info-circle me-2" />
-            Datos de prueba: los cambios no se guardan y esta pantalla todavía no está conectada al backend.
-          </div>
+          {mensaje !== null && <div className="alert alert-success">{mensaje}</div>}
+          {errorAccion !== null && <div className="alert alert-danger">{errorAccion}</div>}
 
-          {creando && <AsientoForm onGuardar={guardarNuevo} onCancelar={() => setCreando(false)} />}
-
-          {editando && seleccionado !== null && (
-            <AsientoForm
-              asientoInicial={seleccionado}
-              onGuardar={(datos) => guardarEdicion(seleccionado.idAsiento, datos)}
-              onCancelar={() => setEditando(false)}
-            />
-          )}
-
-          {!creando && !editando && seleccionado !== null && (
-            <AsientoDetalle
-              asiento={seleccionado}
-              onVolver={() => setSeleccionadoId(null)}
-              onEditar={() => setEditando(true)}
-              onCambiarEstado={(estado) => cambiarEstado(seleccionado.idAsiento, estado)}
-            />
-          )}
-
-          {enListado && (
-            <div className="card">
-              <div className="card-header">
-                <h3 className="card-title">Libro diario</h3>
-              </div>
-
-              <div className="card-body table-responsive p-0">
-                <table className="table table-hover text-nowrap mb-0">
-                  <thead>
-                    <tr>
-                      <th>Número</th>
-                      <th>Fecha</th>
-                      <th>Concepto</th>
-                      <th className="text-end">Total Debe</th>
-                      <th className="text-end">Total Haber</th>
-                      <th>Estado</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {asientos.map((asiento) => (
-                      <tr key={asiento.idAsiento}>
-                        <td>{asiento.numeroAsiento}</td>
-                        <td>{asiento.fechaAsiento}</td>
-                        <td>{asiento.concepto}</td>
-                        <td className="text-end">{formatearMonto(totalDebe(asiento))}</td>
-                        <td className="text-end">{formatearMonto(totalHaber(asiento))}</td>
-                        <td>
-                          <span className={`badge ${claseEstado(asiento.estado)}`}>
-                            {asiento.estado}
-                          </span>
-                        </td>
-                        <td className="text-end">
-                          <button
-                            type="button"
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={() => setSeleccionadoId(asiento.idAsiento)}
-                          >
-                            <i className="bi bi-eye me-1" />
-                            Ver
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+          {cargando && (
+            <div className="text-center py-5">
+              <div className="spinner-border" role="status" />
+              <div className="mt-2">Cargando asientos...</div>
             </div>
+          )}
+
+          {!cargando && errorCarga !== null && (
+            <div className="alert alert-danger">
+              <div className="mb-2">No se pudieron cargar los asientos: {errorCarga}</div>
+              <button
+                type="button"
+                className="btn btn-outline-danger btn-sm"
+                onClick={() => {
+                  setCargando(true);
+                  void cargarDatos();
+                }}
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {!cargando && errorCarga === null && (
+            <>
+              {creando && (
+                <AsientoForm
+                  cuentas={cuentasMovimiento}
+                  enviando={enviando}
+                  onGuardar={(datos) => void guardarNuevo(datos)}
+                  onCancelar={() => {
+                    limpiarAvisos();
+                    setCreando(false);
+                  }}
+                />
+              )}
+
+              {editando && seleccionado !== null && (
+                <AsientoForm
+                  asientoInicial={seleccionado}
+                  cuentas={cuentasMovimiento}
+                  enviando={enviando}
+                  onGuardar={(datos) => void guardarEdicion(seleccionado.idAsiento, datos)}
+                  onCancelar={() => {
+                    limpiarAvisos();
+                    setEditando(false);
+                  }}
+                />
+              )}
+
+              {!creando && !editando && seleccionado !== null && (
+                <AsientoDetalle
+                  asiento={seleccionado}
+                  cuentas={cuentas}
+                  puedeGestionar={gestiona}
+                  ocupado={enviando}
+                  onVolver={() => {
+                    limpiarAvisos();
+                    setSeleccionadoId(null);
+                  }}
+                  onEditar={() => {
+                    limpiarAvisos();
+                    setEditando(true);
+                  }}
+                  onCambiarEstado={(estado) => void cambiarEstado(seleccionado.idAsiento, estado)}
+                />
+              )}
+
+              {enListado && (
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">Libro diario</h3>
+                  </div>
+
+                  <div className="card-body table-responsive p-0">
+                    <table className="table table-hover text-nowrap mb-0">
+                      <thead>
+                        <tr>
+                          <th>Número</th>
+                          <th>Fecha</th>
+                          <th>Concepto</th>
+                          <th className="text-end">Total Debe</th>
+                          <th className="text-end">Total Haber</th>
+                          <th>Estado</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {asientos.length === 0 && (
+                          <tr>
+                            <td colSpan={7} className="text-center text-muted py-4">
+                              No hay asientos registrados.
+                            </td>
+                          </tr>
+                        )}
+                        {asientos.map((asiento) => (
+                          <tr key={asiento.idAsiento}>
+                            <td>{asiento.numeroAsiento}</td>
+                            <td>{asiento.fechaAsiento.slice(0, 10)}</td>
+                            <td>{asiento.concepto}</td>
+                            <td className="text-end">{formatearMonto(totalDebe(asiento))}</td>
+                            <td className="text-end">{formatearMonto(totalHaber(asiento))}</td>
+                            <td>
+                              <span className={`badge ${claseEstado(asiento.estado)}`}>
+                                {asiento.estado}
+                              </span>
+                            </td>
+                            <td className="text-end">
+                              <button
+                                type="button"
+                                className="btn btn-outline-primary btn-sm"
+                                onClick={() => {
+                                  limpiarAvisos();
+                                  setSeleccionadoId(asiento.idAsiento);
+                                }}
+                              >
+                                <i className="bi bi-eye me-1" />
+                                Ver
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
