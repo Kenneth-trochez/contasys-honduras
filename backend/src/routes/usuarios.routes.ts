@@ -45,6 +45,7 @@ const authorize = (...rolesPermitidos: number[]) => {
  *                   email: "oscar@contasys.hn"
  *                   id_rol: 1
  *                   estado: "Activo"
+ *                   fecha_creacion: "2026-11-30T10:00:00.000Z"
  *       401:
  *         description: No autorizado, falta token o token inválido
  *       403:
@@ -55,7 +56,7 @@ const authorize = (...rolesPermitidos: number[]) => {
 // 1. GET /api/usuarios - Solo Admin
 router.get('/', authMiddleware, authorize(1), async (_req: Request, res: Response): Promise<void> => {
   try {
-    const [usuarios] = await sequelize.query('SELECT id_usuario, nombre_completo, email, id_rol, estado FROM usuarios');
+    const [usuarios] = await sequelize.query('SELECT id_usuario, nombre_completo, email, id_rol, estado, fecha_creacion FROM usuarios');
     res.json({ ok: true, usuarios });
   } catch (e) {
     res.status(500).json({ ok: false, message: mensajeError(e) });

@@ -19,8 +19,11 @@ const UsuariosPage = () => {
   const [usuarioParaEstado, setUsuarioParaEstado] = useState<Usuario | null>(null);
   const [mensajeExito, setMensajeExito] = useState('');
 
-  const cargarUsuarios = async (filtros: { buscar: string; estado: EstadoUsuario | '' }) => {
-    setCargando(true);
+  const cargarUsuarios = async (
+    filtros: { buscar: string; estado: EstadoUsuario | '' },
+    opciones: { silencioso?: boolean } = {},
+  ) => {
+    if (!opciones.silencioso) setCargando(true);
     setError('');
     try {
       const datosUsuarios = await listarUsuarios(filtros);
@@ -28,7 +31,7 @@ const UsuariosPage = () => {
     } catch {
       setError('No se pudo cargar el listado de usuarios.');
     } finally {
-      setCargando(false);
+      if (!opciones.silencioso) setCargando(false);
     }
   };
 
@@ -50,18 +53,9 @@ const UsuariosPage = () => {
   const nombreRol = (idRol: number) => roles.find((rol) => rol.id_rol === idRol)?.nombre_rol ?? '—';
 
   const formatearFecha = (fecha: string) => {
-    const [anio, mes, dia] = fecha.split('-');
+    if (!fecha) return '—';
+    const [anio, mes, dia] = fecha.slice(0, 10).split('-');
     return `${dia}/${mes}/${anio}`;
-  };
-
-  const coincideFiltros = (usuario: Usuario) => {
-    const texto = buscar.trim().toLowerCase();
-    const coincideBusqueda =
-      !texto ||
-      usuario.nombre_completo.toLowerCase().includes(texto) ||
-      usuario.email.toLowerCase().includes(texto);
-    const coincideEstado = !estado || usuario.estado === estado;
-    return coincideBusqueda && coincideEstado;
   };
 
   const abrirCrear = () => {
@@ -76,33 +70,24 @@ const UsuariosPage = () => {
 
   const guardarUsuario = async (datos: UsuarioInput) => {
     if (usuarioEnEdicion) {
-      const actualizado = await editarUsuario(usuarioEnEdicion.id_usuario, datos);
-      setUsuarios((prev) =>
-        coincideFiltros(actualizado)
-          ? prev.map((usuario) => (usuario.id_usuario === actualizado.id_usuario ? actualizado : usuario))
-          : prev.filter((usuario) => usuario.id_usuario !== actualizado.id_usuario),
-      );
+      await editarUsuario(usuarioEnEdicion.id_usuario, datos);
       setMensajeExito('Usuario actualizado correctamente.');
     } else {
-      const nuevo = await crearUsuario(datos);
-      setUsuarios((prev) => (coincideFiltros(nuevo) ? [nuevo, ...prev] : prev));
+      await crearUsuario(datos);
       setMensajeExito('Usuario creado correctamente.');
     }
     setMostrarFormulario(false);
     setUsuarioEnEdicion(null);
+    await cargarUsuarios({ buscar, estado }, { silencioso: true });
   };
 
   const confirmarCambioEstado = async () => {
     if (!usuarioParaEstado) return;
     const nuevoEstado: EstadoUsuario = usuarioParaEstado.estado === 'Activo' ? 'Inactivo' : 'Activo';
-    const actualizado = await cambiarEstadoUsuario(usuarioParaEstado.id_usuario, nuevoEstado);
-    setUsuarios((prev) =>
-      coincideFiltros(actualizado)
-        ? prev.map((usuario) => (usuario.id_usuario === actualizado.id_usuario ? actualizado : usuario))
-        : prev.filter((usuario) => usuario.id_usuario !== actualizado.id_usuario),
-    );
+    await cambiarEstadoUsuario(usuarioParaEstado.id_usuario, nuevoEstado);
     setUsuarioParaEstado(null);
     setMensajeExito(`Usuario ${nuevoEstado === 'Activo' ? 'activado' : 'desactivado'} correctamente.`);
+    await cargarUsuarios({ buscar, estado }, { silencioso: true });
   };
 
   return (
