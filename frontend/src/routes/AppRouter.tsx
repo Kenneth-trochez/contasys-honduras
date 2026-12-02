@@ -2,6 +2,9 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../layouts/AdminLayout';
 import DashboardPage from '../pages/dashboard/DashboardPage';
+import HistorialMovimientosPage from '../pages/inventario/HistorialMovimientosPage';
+import InventarioLayout from '../pages/inventario/InventarioLayout';
+import MovimientoFormPage from '../pages/inventario/MovimientoFormPage';
 import PerfilPage from '../pages/perfil/PerfilPage';
 import UsuariosPage from '../pages/usuarios/UsuariosPage';
 import { LoginPage } from '../pages/Login';
@@ -30,6 +33,14 @@ const AppRouter = () => (
           <Route path="terceros" element={<ListadoTerceros />} />
           <Route path="terceros/nuevo" element={<FormularioTercero />} />
           <Route path="terceros/:id/editar" element={<FormularioTercero />} />
+
+          <Route path="inventario" element={<InventarioLayout />}>
+            <Route index element={<HistorialMovimientosPage />} />
+            {/* La key hace que cada tipo empiece con el formulario limpio al cambiar de pestaña. */}
+            <Route path="entrada" element={<MovimientoFormPage key="Entrada" tipo="Entrada" />} />
+            <Route path="salida" element={<MovimientoFormPage key="Salida" tipo="Salida" />} />
+            <Route path="ajuste" element={<MovimientoFormPage key="Ajuste" tipo="Ajuste" />} />
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
