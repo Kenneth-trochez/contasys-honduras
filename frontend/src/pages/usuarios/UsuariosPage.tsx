@@ -4,8 +4,13 @@ import UsuarioFormModal from './UsuarioFormModal';
 import ConfirmarEstadoModal from './ConfirmarEstadoModal';
 import { cambiarEstadoUsuario, crearUsuario, editarUsuario, listarRoles, listarUsuarios } from './usuarios.service';
 import type { EstadoUsuario, Rol, Usuario, UsuarioInput } from './usuarios.types';
+import { useAuth } from '../../context/AuthContext';
+import { esAdministrador } from '../../utils/sesion';
 
 const UsuariosPage = () => {
+  const { usuario: usuarioSesion } = useAuth();
+  const esAdmin = esAdministrador(usuarioSesion);
+
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [roles, setRoles] = useState<Rol[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -36,13 +41,15 @@ const UsuariosPage = () => {
   };
 
   useEffect(() => {
+    if (!esAdmin) return;
     listarRoles().then(setRoles);
-  }, []);
+  }, [esAdmin]);
 
   useEffect(() => {
+    if (!esAdmin) return;
     const timeout = setTimeout(() => cargarUsuarios({ buscar, estado }), 250);
     return () => clearTimeout(timeout);
-  }, [buscar, estado]);
+  }, [esAdmin, buscar, estado]);
 
   useEffect(() => {
     if (!mensajeExito) return;
@@ -111,6 +118,15 @@ const UsuariosPage = () => {
         </div>
       </div>
 
+      {!esAdmin ? (
+        <div className="app-content pt-3">
+          <div className="container-fluid">
+            <div className="alert alert-warning mb-0" role="alert">
+              No tienes permiso para gestionar usuarios.
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="app-content pt-3">
         <div className="container-fluid">
           <div className="card card-primary card-outline">
@@ -233,8 +249,9 @@ const UsuariosPage = () => {
           </div>
         </div>
       </div>
+      )}
 
-      {mostrarFormulario && (
+      {esAdmin && mostrarFormulario && (
         <UsuarioFormModal
           usuario={usuarioEnEdicion}
           roles={roles}
@@ -243,7 +260,7 @@ const UsuariosPage = () => {
         />
       )}
 
-      {usuarioParaEstado && (
+      {esAdmin && usuarioParaEstado && (
         <ConfirmarEstadoModal
           usuario={usuarioParaEstado}
           onCerrar={() => setUsuarioParaEstado(null)}
