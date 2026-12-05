@@ -153,7 +153,8 @@
 
 /* Celdas más compactas y acciones en una sola línea para que no se corten en pantallas de 1366 px. */
 .terceros-module th,
-.terceros-module td{ padding-left: 0.75rem; padding-right: 0.75rem; }
+.terceros-module td{ padding-left: 0.6rem; padding-right: 0.6rem; }
+.terceros-module .card-body:has(> .table-wrap){ padding: 1rem; }
 .terceros-module td.actions{ white-space: nowrap; }
 
 .terceros-module .filters{
