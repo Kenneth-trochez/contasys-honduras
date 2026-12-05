@@ -10,7 +10,7 @@ const PerfilPage = () => {
       <div className="app-content-header">
         <div className="container-fluid">
           <h3 className="mb-0">Mi perfil</h3>
-          <p className="text-secondary mb-0 mt-1">Información de la cuenta que utiliza el sistema.</p>
+          <p className="text-body-secondary mb-0 mt-1">Información de la cuenta que utiliza el sistema.</p>
         </div>
       </div>
       <div className="app-content pt-3">

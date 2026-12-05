@@ -173,7 +173,7 @@ const ReporteMovimientos = () => {
               <tbody>
                 {movimientos.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-secondary py-4">No hay movimientos en el periodo elegido.</td>
+                    <td colSpan={6} className="text-center text-body-secondary py-4">No hay movimientos en el periodo elegido.</td>
                   </tr>
                 ) : (
                   movimientos.map((m) => (
@@ -182,7 +182,7 @@ const ReporteMovimientos = () => {
                       <td>{m.producto ? `${m.producto.codigoProducto} - ${m.producto.nombreProducto}` : `#${m.idProducto}`}</td>
                       <td><BadgeTipoMovimiento tipo={m.tipoMovimiento} /></td>
                       <td className="text-end">{formatoCantidad(m.cantidad)}</td>
-                      <td>{m.motivo || <span className="text-secondary">Sin motivo</span>}</td>
+                      <td>{m.motivo || <span className="text-body-secondary">Sin motivo</span>}</td>
                       {/* El backend solo devuelve el id del usuario (pendiente incluir su nombre). */}
                       <td className="text-nowrap">Usuario #{m.idUsuario}</td>
                     </tr>

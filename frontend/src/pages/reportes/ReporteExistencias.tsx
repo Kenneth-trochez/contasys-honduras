@@ -148,7 +148,7 @@ const ReporteExistencias = () => {
               <tbody>
                 {filas.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-secondary py-4">Sin resultados para los filtros elegidos.</td>
+                    <td colSpan={6} className="text-center text-body-secondary py-4">Sin resultados para los filtros elegidos.</td>
                   </tr>
                 ) : (
                   filas.map((p) => {

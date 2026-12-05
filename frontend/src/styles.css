@@ -34,6 +34,12 @@
   --cs-border: #495057;
 }
 
+/* Enlaces de Login y Recuperar: el azul #1d4ed8 no se lee sobre la tarjeta oscura. */
+[data-bs-theme="dark"] .login-forgot-link a,
+[data-bs-theme="dark"] .recovery-back a {
+  color: var(--bs-link-color);
+}
+
 [data-bs-theme="dark"] .login-card .brand.text-dark {
   color: var(--bs-emphasis-color) !important;
 }

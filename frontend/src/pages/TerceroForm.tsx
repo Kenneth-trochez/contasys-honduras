@@ -174,7 +174,7 @@ export function FormularioTercero() {
                 <div className="field">
                   <span>
                     Nombre o razón social{' '}
-                    <span style={{ color: '#b91c1c' }}>*</span>
+                    <span className="text-danger-emphasis">*</span>
                   </span>
                   <input
                     className={`input ${errors.nombre_razon_social ? 'error' : ''}`}
@@ -201,7 +201,7 @@ export function FormularioTercero() {
                     />
                   </div>
                   {errors.rtn && <p className="error-text">{errors.rtn}</p>}
-                  <p className="form-text text-secondary mb-0" style={{ fontSize: '0.75rem' }}>
+                  <p className="form-text text-body-secondary mb-0" style={{ fontSize: '0.75rem' }}>
                     El RTN debe ser único si se proporciona.
                   </p>
                 </div>

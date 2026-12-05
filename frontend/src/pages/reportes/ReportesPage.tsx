@@ -34,7 +34,7 @@ const ReportesPage = () => {
               </div>
               <div className="reportes-titulo">
                 <h3 className="card-title">{actual.titulo}</h3>
-                <p className="text-secondary small mb-0">{actual.descripcion}</p>
+                <p className="text-body-secondary small mb-0">{actual.descripcion}</p>
               </div>
               <button type="button" className="btn btn-outline-secondary btn-sm d-print-none" onClick={() => window.print()}>
                 <i className="bi bi-printer me-1" aria-hidden="true" />Imprimir
