@@ -5,15 +5,39 @@
   --cs-gray-50: #f8fafc;
   --cs-gray-100: #f1f5f9;
   --cs-gray-200: #e2e8f0;
+  --cs-gray-500: #64748b;
   --cs-gray-600: #475569;
+  --cs-gray-700: #334155;
   --cs-gray-900: #0f172a;
   --cs-success: #15803d;
   --cs-danger: #b91c1c;
   --cs-warning: #b45309;
   --cs-border: #cbd5e1;
+  --cs-surface: #ffffff;
+  --cs-text: #0f172a;
   --cs-radius: 8px;
   --cs-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
+
+/* Modo oscuro (AdminLTE pone data-bs-theme="dark" cuando el sistema está en oscuro).
+   Se redefinen las variables para que Terceros y Login no queden con texto claro sobre fondo blanco. */
+[data-bs-theme="dark"] {
+  --cs-surface: #212529;
+  --cs-text: #dee2e6;
+  --cs-gray-50: #2b3035;
+  --cs-gray-100: #343a40;
+  --cs-gray-200: #495057;
+  --cs-gray-500: #adb5bd;
+  --cs-gray-600: #adb5bd;
+  --cs-gray-700: #dee2e6;
+  --cs-gray-900: #f8f9fa;
+  --cs-border: #495057;
+}
+
+[data-bs-theme="dark"] .login-card .brand.text-dark {
+  color: var(--bs-emphasis-color) !important;
+}
+
 
 .terceros-module input,
 .terceros-module select{ font-family: inherit; font-size: 1rem; }
@@ -83,7 +107,7 @@
 .terceros-module .btn-primary:hover{ background: var(--cs-primary-hover); }
 
 .terceros-module .btn-outline{
-  background: #fff;
+  background: var(--cs-surface);
   color: var(--cs-gray-700);
   border: 1px solid var(--cs-border);
 }
@@ -99,7 +123,8 @@
 .terceros-module .btn:disabled{ opacity: 0.6; cursor: not-allowed; }
 
 .terceros-module .card{
-  background: #fff;
+  background: var(--cs-surface);
+  color: var(--cs-text);
   border: 1px solid var(--cs-border);
   border-radius: var(--cs-radius);
   box-shadow: var(--cs-shadow);
@@ -150,13 +175,19 @@
 
 .terceros-module .actions{ display: flex; gap: 0.5rem; }
 
+/* Celdas más compactas y acciones en una sola línea para que no se corten en pantallas de 1366 px. */
+.terceros-module th,
+.terceros-module td{ padding-left: 0.6rem; padding-right: 0.6rem; }
+.terceros-module .card-body:has(> .table-wrap){ padding: 1rem; }
+.terceros-module td.actions{ white-space: nowrap; }
+
 .terceros-module .filters{
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
   margin-bottom: 1.25rem;
-  background: #fff;
+  background: var(--cs-surface);
   padding: 1rem 1.25rem;
   border-radius: var(--cs-radius);
   border: 1px solid var(--cs-border);
@@ -172,7 +203,7 @@
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--cs-border);
   border-radius: var(--cs-radius);
-  background: #fff;
+  background: var(--cs-surface);
   color: var(--cs-gray-900);
 }
 
@@ -220,7 +251,8 @@
 }
 
 .terceros-module .modal{
-  background: #fff;
+  background: var(--cs-surface);
+  color: var(--cs-text);
   border-radius: var(--cs-radius);
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   width: 100%; max-width: 420px;
@@ -250,7 +282,8 @@
 .login-card{
   width: 100%; max-width: 400px;
   padding: 2rem;
-  background: #fff;
+  background: var(--cs-surface);
+  color: var(--cs-text);
   border-radius: var(--cs-radius);
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15);
 }
