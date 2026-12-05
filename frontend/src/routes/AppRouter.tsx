@@ -5,6 +5,8 @@ import DashboardPage from '../pages/dashboard/DashboardPage';
 import HistorialMovimientosPage from '../pages/inventario/HistorialMovimientosPage';
 import InventarioLayout from '../pages/inventario/InventarioLayout';
 import MovimientoFormPage from '../pages/inventario/MovimientoFormPage';
+import ProductoFormPage from '../pages/productos/ProductoFormPage';
+import ProductosPage from '../pages/productos/ProductosPage';
 import PerfilPage from '../pages/perfil/PerfilPage';
 import UsuariosPage from '../pages/usuarios/UsuariosPage';
 import AsientosPage from '../pages/asientos/AsientosPage'; // NUEVO (Asientos)
@@ -35,6 +37,10 @@ const AppRouter = () => (
           <Route path="terceros" element={<ListadoTerceros />} />
           <Route path="terceros/nuevo" element={<FormularioTercero />} />
           <Route path="terceros/:id/editar" element={<FormularioTercero />} />
+
+          <Route path="productos" element={<ProductosPage />} />
+          <Route path="productos/nuevo" element={<ProductoFormPage />} />
+          <Route path="productos/:id/editar" element={<ProductoFormPage />} />
 
           <Route path="inventario" element={<InventarioLayout />}>
             <Route index element={<HistorialMovimientosPage />} />
