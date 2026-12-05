@@ -53,6 +53,12 @@ const AsientosPage = () => {
     void cargarDatos();
   }, [cargarDatos]);
 
+  useEffect(() => {
+    if (!mensaje) return;
+    const timeout = setTimeout(() => setMensaje(null), 2500);
+    return () => clearTimeout(timeout);
+  }, [mensaje]);
+
   const seleccionado = asientos.find((a) => a.idAsiento === seleccionadoId) ?? null;
   // Solo cuentas activas que aceptan movimientos
   const cuentasMovimiento = cuentas.filter((c) => c.estado === 'Activo' && Boolean(c.aceptaMovimientos));
@@ -109,6 +115,18 @@ const AsientosPage = () => {
 
   return (
     <>
+      {mensaje !== null && (
+        <div className="exito-check-overlay">
+          <div className="exito-check-card">
+            <svg className="exito-check-circulo" viewBox="0 0 52 52">
+              <circle className="exito-check-circulo-trazo" cx="26" cy="26" r="24" fill="none" />
+              <path className="exito-check-marca" fill="none" d="M14 27l7 7 16-16" />
+            </svg>
+            <p className="exito-check-texto mb-0">{mensaje}</p>
+          </div>
+        </div>
+      )}
+
       <div className="app-content-header">
         <div className="container-fluid d-flex justify-content-between align-items-center">
           <h3 className="mb-0">Asientos contables</h3>
@@ -130,7 +148,6 @@ const AsientosPage = () => {
 
       <div className="app-content">
         <div className="container-fluid">
-          {mensaje !== null && <div className="alert alert-success">{mensaje}</div>}
           {errorAccion !== null && <div className="alert alert-danger">{errorAccion}</div>}
 
           {cargando && (

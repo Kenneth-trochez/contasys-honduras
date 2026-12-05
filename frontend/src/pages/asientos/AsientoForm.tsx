@@ -65,15 +65,13 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
   const diferencia = Math.abs(totalDebe - totalHaber);
 
   const datosCompletos = fechaAsiento !== '' && concepto.trim() !== '';
+  const cuentaFaltante = lineas.some((l) => l.idCuenta === '');
+  const lineaSinMonto = lineas.some((l) => aCentavos(l.debe) === 0 && aCentavos(l.haber) === 0);
+  const lineaConAmbosLados = lineas.some((l) => aCentavos(l.debe) > 0 && aCentavos(l.haber) > 0);
   // Cada línea necesita cuenta y un solo monto (Debe o Haber, no ambos)
-  const lineasValidas =
-    lineas.length >= 2 &&
-    lineas.every((l) => {
-      const debe = aCentavos(l.debe);
-      const haber = aCentavos(l.haber);
-      return l.idCuenta !== '' && debe > 0 !== haber > 0;
-    });
+  const lineasValidas = lineas.length >= 2 && !cuentaFaltante && !lineaSinMonto && !lineaConAmbosLados;
   const puedeEnviar = datosCompletos && lineasValidas && cuadra && !enviando;
+  const lineasTocadas = lineas.some((l) => l.idCuenta !== '' || l.debe !== '' || l.haber !== '');
 
   const actualizarLinea = (clave: number, campo: 'idCuenta' | 'debe' | 'haber', valor: string) => {
     setLineas((prev) => prev.map((l) => (l.clave === clave ? { ...l, [campo]: valor } : l)));
@@ -221,7 +219,21 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
             Agregar línea
           </button>
 
-          {(totalDebe > 0 || totalHaber > 0) && !cuadra && (
+          {lineasTocadas && lineaConAmbosLados && (
+            <div className="alert alert-warning mt-3 mb-0">
+              <i className="bi bi-exclamation-triangle me-2" />
+              Una línea de detalle no puede tener Debe y Haber a la vez.
+            </div>
+          )}
+
+          {lineasTocadas && !lineaConAmbosLados && (cuentaFaltante || lineaSinMonto) && (
+            <div className="alert alert-warning mt-3 mb-0">
+              <i className="bi bi-exclamation-triangle me-2" />
+              Selecciona una cuenta y un monto en Debe o en Haber en cada línea.
+            </div>
+          )}
+
+          {lineasTocadas && !lineaConAmbosLados && !cuentaFaltante && !lineaSinMonto && (totalDebe > 0 || totalHaber > 0) && !cuadra && (
             <div className="alert alert-warning mt-3 mb-0">
               <i className="bi bi-exclamation-triangle me-2" />
               El asiento no cuadra: la diferencia entre Debe y Haber es {formatear(diferencia)}.
