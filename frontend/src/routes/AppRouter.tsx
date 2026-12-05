@@ -12,6 +12,7 @@ import { LoginPage } from '../pages/Login';
 import { RecuperarContrasenaPage } from '../pages/RecuperarContrasena';
 import { ListadoTerceros, } from '../pages/TerceroListado';
 import { FormularioTercero } from '../pages/TerceroForm';
+import ReportesPage from '../pages/reportes/ReportesPage';
 
 function RutaProtegida() {
   const { isAuthenticated, loading } = useAuth();
@@ -35,6 +36,7 @@ const AppRouter = () => (
           <Route path="terceros" element={<ListadoTerceros />} />
           <Route path="terceros/nuevo" element={<FormularioTercero />} />
           <Route path="terceros/:id/editar" element={<FormularioTercero />} />
+          <Route path="reportes" element={<ReportesPage />} />
 
           <Route path="inventario" element={<InventarioLayout />}>
             <Route index element={<HistorialMovimientosPage />} />

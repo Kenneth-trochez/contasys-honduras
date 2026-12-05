@@ -1,0 +1,94 @@
+/* Estilos del módulo Reportes. Todo va bajo .reportes-module para no afectar otras pantallas. */
+
+.reportes-module .reportes-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.reportes-module .reportes-cabecera .card-title {
+  float: none;
+  margin-bottom: 0.15rem;
+}
+
+.reportes-module .reportes-selector {
+  flex: 0 1 320px;
+  min-width: 220px;
+}
+
+.reportes-module .reportes-titulo {
+  flex: 1 1 260px;
+}
+
+.reportes-module .reportes-vacio {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--bs-secondary-color);
+}
+
+.reportes-module .reportes-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.reportes-module .reportes-resumen-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-left: 4px solid var(--bs-primary);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+}
+
+.reportes-module .reportes-resumen-alerta {
+  border-left-color: var(--bs-danger);
+}
+
+.reportes-module .reportes-resumen-valor {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.reportes-module .reportes-resumen-etiqueta {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.reportes-module .reportes-generado {
+  align-self: flex-end;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.reportes-module .reportes-tabla {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.reportes-module .reportes-tabla thead th {
+  background: var(--bs-tertiary-bg);
+  white-space: nowrap;
+}
+
+/* Fila con stock bajo: fondo suave y texto con contraste suficiente. */
+.reportes-module .reportes-fila-alerta > td {
+  background-color: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+
+@media print {
+  .reportes-module .card {
+    border: 0;
+    box-shadow: none;
+  }
+  .reportes-module .reportes-tabla {
+    border: 0;
+  }
+}
