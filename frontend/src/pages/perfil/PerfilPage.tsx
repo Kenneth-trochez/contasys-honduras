@@ -27,7 +27,7 @@ const PerfilPage = () => {
                   <div className="table-responsive">
                     <table className="table table-bordered align-middle mb-0"><tbody>
                       <tr><th className="profile-label">Nombre completo</th><td>{nombre}</td></tr>
-                      <tr><th className="profile-label">Correo electrónico</th><td>{usuario?.email || 'No disponible'}</td></tr>
+                      <tr><th className="profile-label">Correo electrónico</th><td className="text-break">{usuario?.email || 'No disponible'}</td></tr>
                       <tr><th className="profile-label">Rol</th><td>{usuario?.rol?.nombre_rol || 'No asignado'}</td></tr>
                       <tr><th className="profile-label">Estado</th><td>{usuario?.estado || 'Sesión autenticada'}</td></tr>
                     </tbody></table>

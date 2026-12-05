@@ -7,6 +7,10 @@
   gap: 1rem;
 }
 
+.reportes-module .reportes-cabecera::after {
+  display: none;
+}
+
 .reportes-module .reportes-cabecera .card-title {
   float: none;
   margin-bottom: 0.15rem;

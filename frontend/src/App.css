@@ -123,6 +123,12 @@
   color: #212529;
 }
 
+/* El clearfix de AdminLTE (::after) actúa como un tercer elemento flex y deja
+   el botón "Nuevo usuario" en el centro del encabezado. */
+.usuarios-module .card-header.d-flex::after {
+  display: none;
+}
+
 .usuarios-module .card-body {
   color: #212529;
   background-color: #fff;
