@@ -58,6 +58,7 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
   const [siguienteClave, setSiguienteClave] = useState(
     () => (asientoInicial ? asientoInicial.detalles.length : 2) + 1,
   );
+  const [intentado, setIntentado] = useState(false);
 
   const totalDebe = lineas.reduce((suma, l) => suma + aCentavos(l.debe), 0);
   const totalHaber = lineas.reduce((suma, l) => suma + aCentavos(l.haber), 0);
@@ -72,6 +73,7 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
   const lineasValidas = lineas.length >= 2 && !cuentaFaltante && !lineaSinMonto && !lineaConAmbosLados;
   const puedeEnviar = datosCompletos && lineasValidas && cuadra && !enviando;
   const lineasTocadas = lineas.some((l) => l.idCuenta !== '' || l.debe !== '' || l.haber !== '');
+  const mostrarAvisos = lineasTocadas || intentado;
 
   const actualizarLinea = (clave: number, campo: 'idCuenta' | 'debe' | 'haber', valor: string) => {
     setLineas((prev) => prev.map((l) => (l.clave === clave ? { ...l, [campo]: valor } : l)));
@@ -88,7 +90,10 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
 
   const enviar = (evento: FormEvent) => {
     evento.preventDefault();
-    if (!puedeEnviar) return;
+    if (!puedeEnviar) {
+      setIntentado(true);
+      return;
+    }
 
     onGuardar({
       fechaAsiento,
@@ -219,21 +224,28 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
             Agregar línea
           </button>
 
-          {lineasTocadas && lineaConAmbosLados && (
+          {intentado && !datosCompletos && (
+            <div className="alert alert-warning mt-3 mb-0">
+              <i className="bi bi-exclamation-triangle me-2" />
+              Completa la fecha y el concepto.
+            </div>
+          )}
+
+          {mostrarAvisos && lineaConAmbosLados && (
             <div className="alert alert-warning mt-3 mb-0">
               <i className="bi bi-exclamation-triangle me-2" />
               Una línea de detalle no puede tener Debe y Haber a la vez.
             </div>
           )}
 
-          {lineasTocadas && !lineaConAmbosLados && (cuentaFaltante || lineaSinMonto) && (
+          {mostrarAvisos && !lineaConAmbosLados && (cuentaFaltante || lineaSinMonto) && (
             <div className="alert alert-warning mt-3 mb-0">
               <i className="bi bi-exclamation-triangle me-2" />
               Selecciona una cuenta y un monto en Debe o en Haber en cada línea.
             </div>
           )}
 
-          {lineasTocadas && !lineaConAmbosLados && !cuentaFaltante && !lineaSinMonto && (totalDebe > 0 || totalHaber > 0) && !cuadra && (
+          {mostrarAvisos && !lineaConAmbosLados && !cuentaFaltante && !lineaSinMonto && (totalDebe > 0 || totalHaber > 0) && !cuadra && (
             <div className="alert alert-warning mt-3 mb-0">
               <i className="bi bi-exclamation-triangle me-2" />
               El asiento no cuadra: la diferencia entre Debe y Haber es {formatear(diferencia)}.
@@ -242,7 +254,7 @@ const AsientoForm = ({ asientoInicial, cuentas, enviando, onGuardar, onCancelar 
         </div>
 
         <div className="card-footer d-flex gap-2">
-          <button type="submit" className="btn btn-primary" disabled={!puedeEnviar}>
+          <button type="submit" className="btn btn-primary" disabled={enviando}>
             {enviando ? 'Guardando...' : asientoInicial ? 'Guardar cambios' : 'Guardar asiento'}
           </button>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancelar} disabled={enviando}>
