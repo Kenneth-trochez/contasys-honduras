@@ -33,11 +33,11 @@ const UsuarioFormModal = ({ usuario, roles, onCerrar, onGuardar }: UsuarioFormMo
       password: z.string().optional(),
     })
     .superRefine((valores, ctx) => {
-      if (!esEdicion && (!valores.password || valores.password.length < 6)) {
+      if (!esEdicion && (!valores.password || valores.password.length < 8)) {
         ctx.addIssue({
           code: 'custom',
           path: ['password'],
-          message: 'La contraseña debe tener al menos 6 caracteres.',
+          message: 'La contraseña debe tener al menos 8 caracteres.',
         });
       }
     });
@@ -85,7 +85,7 @@ const UsuarioFormModal = ({ usuario, roles, onCerrar, onGuardar }: UsuarioFormMo
       <div className="modal fade show d-block" tabIndex={-1} role="dialog">
         <div className="modal-dialog">
           <div className="modal-content">
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="modal-header">
                 <h5 className="modal-title">{esEdicion ? 'Editar usuario' : 'Nuevo usuario'}</h5>
                 <button type="button" className="btn-close" onClick={onCerrar} disabled={guardando} />
