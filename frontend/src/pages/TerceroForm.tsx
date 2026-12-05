@@ -11,6 +11,12 @@ import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/I
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Largos de las columnas de la tabla terceros (modelo Tercero del backend).
+const LARGO_MAXIMO = { nombre_razon_social: 150, rtn: 20, telefono: 20, email: 100 } as const;
+
+// Quita espacios y envía null si el campo queda vacío (no se envían cadenas de solo espacios).
+const textoOpcional = (valor?: string | null): string | null => valor?.trim() || null;
+
 export function FormularioTercero() {
   const { id } = useParams<{ id: string }>();
   const esEditar = Boolean(id);
@@ -69,11 +75,23 @@ export function FormularioTercero() {
 
   const validar = (): boolean => {
     const n: Record<string, string> = {};
-    if (!tercero.nombre_razon_social?.trim()) {
+    const nombre = tercero.nombre_razon_social?.trim() ?? '';
+    const email = tercero.email?.trim() ?? '';
+    if (!nombre) {
       n.nombre_razon_social = 'El nombre o razón social es obligatorio';
+    } else if (nombre.length > LARGO_MAXIMO.nombre_razon_social) {
+      n.nombre_razon_social = `Máximo ${LARGO_MAXIMO.nombre_razon_social} caracteres`;
     }
-    if (tercero.email && !EMAIL_REGEX.test(tercero.email)) {
+    if (email && !EMAIL_REGEX.test(email)) {
       n.email = 'El correo electrónico no tiene un formato válido';
+    } else if (email.length > LARGO_MAXIMO.email) {
+      n.email = `Máximo ${LARGO_MAXIMO.email} caracteres`;
+    }
+    if ((tercero.rtn?.trim() ?? '').length > LARGO_MAXIMO.rtn) {
+      n.rtn = `Máximo ${LARGO_MAXIMO.rtn} caracteres`;
+    }
+    if ((tercero.telefono?.trim() ?? '').length > LARGO_MAXIMO.telefono) {
+      n.telefono = `Máximo ${LARGO_MAXIMO.telefono} caracteres`;
     }
     setErrors(n);
     return Object.keys(n).length === 0;
@@ -89,10 +107,10 @@ export function FormularioTercero() {
       const payload: TerceroInput = {
         tipo_tercero: tercero.tipo_tercero,
         nombre_razon_social: tercero.nombre_razon_social.trim(),
-        rtn: tercero.rtn || null,
-        telefono: tercero.telefono || null,
-        email: tercero.email || null,
-        direccion: tercero.direccion || null,
+        rtn: textoOpcional(tercero.rtn),
+        telefono: textoOpcional(tercero.telefono),
+        email: textoOpcional(tercero.email),
+        direccion: textoOpcional(tercero.direccion),
       };
       if (!esEditar) {
         payload.estado = 'Activo';
@@ -156,7 +174,7 @@ export function FormularioTercero() {
                 <div className="field">
                   <span>
                     Nombre o razón social{' '}
-                    <span style={{ color: '#b91c1c' }}>*</span>
+                    <span className="text-danger-emphasis">*</span>
                   </span>
                   <input
                     className={`input ${errors.nombre_razon_social ? 'error' : ''}`}
@@ -178,10 +196,12 @@ export function FormularioTercero() {
                       className="input"
                       placeholder="0801-1999-12345"
                       value={tercero.rtn ?? ''}
+                      maxLength={LARGO_MAXIMO.rtn}
                       onChange={(e) => setField('rtn', e.target.value)}
                     />
                   </div>
-                  <p className="error-text" style={{ fontSize: '0.75rem', opacity: 0.8 }}>
+                  {errors.rtn && <p className="error-text">{errors.rtn}</p>}
+                  <p className="form-text text-body-secondary mb-0" style={{ fontSize: '0.75rem' }}>
                     El RTN debe ser único si se proporciona.
                   </p>
                 </div>
@@ -195,9 +215,11 @@ export function FormularioTercero() {
                       className="input"
                       placeholder="9876-5432"
                       value={tercero.telefono ?? ''}
+                      maxLength={LARGO_MAXIMO.telefono}
                       onChange={(e) => setField('telefono', e.target.value)}
                     />
                   </div>
+                  {errors.telefono && <p className="error-text">{errors.telefono}</p>}
                 </div>
               </div>
               <div className="field-row">
