@@ -32,10 +32,10 @@ const Navbar = () => {
               <span>{nombre}</span>
             </button>
             <ul className="dropdown-menu dropdown-menu-end">
-              <li><h6 className="dropdown-header">{rol}</h6></li>
+              <li><h6 className="dropdown-header text-body-secondary">{rol}</h6></li>
               <li><Link className="dropdown-item" to="/perfil"><i className="bi bi-person me-2" />Mi perfil</Link></li>
               <li><hr className="dropdown-divider" /></li>
-              <li><button className="dropdown-item text-danger" type="button" onClick={cerrarSesion}><i className="bi bi-box-arrow-right me-2" />Cerrar sesión</button></li>
+              <li><button className="dropdown-item text-danger-emphasis" type="button" onClick={cerrarSesion}><i className="bi bi-box-arrow-right me-2" />Cerrar sesión</button></li>
             </ul>
           </li>
         </ul>

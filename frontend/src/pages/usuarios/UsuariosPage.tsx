@@ -114,7 +114,7 @@ const UsuariosPage = () => {
       <div className="app-content-header">
         <div className="container-fluid">
           <h3 className="mb-0">Usuarios</h3>
-          <p className="text-secondary mb-0 mt-1">Gestión de usuarios y roles del sistema.</p>
+          <p className="text-body-secondary mb-0 mt-1">Gestión de usuarios y roles del sistema.</p>
         </div>
       </div>
 
@@ -205,7 +205,7 @@ const UsuariosPage = () => {
                       </tr>
                     ) : usuarios.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="text-center text-secondary py-4">
+                        <td colSpan={6} className="text-center text-body-secondary py-4">
                           No se encontraron usuarios con los filtros aplicados.
                         </td>
                       </tr>

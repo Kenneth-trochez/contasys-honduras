@@ -31,7 +31,7 @@ const TablaMovimientos = ({ movimientos, cargando }: Props) => (
           </tr>
         ) : movimientos.length === 0 ? (
           <tr>
-            <td colSpan={COLUMNAS} className="text-center text-secondary py-4">
+            <td colSpan={COLUMNAS} className="text-center text-body-secondary py-4">
               No hay movimientos con los filtros aplicados.
             </td>
           </tr>
