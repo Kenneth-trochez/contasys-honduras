@@ -97,77 +97,11 @@
 }
 
 
-/* Los módulos de Usuarios usan tarjetas claras sobre el layout oscuro. */
-.usuarios-module {
-  color: #212529;
-}
-
-.usuarios-module .app-content-header h3,
-.usuarios-module .app-content-header p {
-  color: inherit;
-}
-
-.usuarios-module .card {
-  color: #212529;
-  background-color: #fff;
-  border-color: #dee2e6;
-}
-
-.usuarios-module .card-header {
-  color: #212529;
-  background-color: #f8f9fa;
-  border-bottom-color: #dee2e6;
-}
-
-.usuarios-module .card-title {
-  color: #212529;
-}
+/* Usuarios sigue el tema de AdminLTE (claro u oscuro), igual que Inventario, Asientos y Reportes.
+   Antes forzaba colores claros y en modo oscuro el título quedaba oscuro sobre fondo oscuro. */
 
 /* El clearfix de AdminLTE (::after) actúa como un tercer elemento flex y deja
    el botón "Nuevo usuario" en el centro del encabezado. */
 .usuarios-module .card-header.d-flex::after {
   display: none;
-}
-
-.usuarios-module .card-body {
-  color: #212529;
-  background-color: #fff;
-}
-
-.usuarios-module .table {
-  --bs-table-color: #212529;
-  --bs-table-bg: #fff;
-  --bs-table-border-color: #dee2e6;
-  --bs-table-striped-color: #212529;
-  --bs-table-striped-bg: #f8f9fa;
-  --bs-table-hover-color: #212529;
-  --bs-table-hover-bg: #f1f3f5;
-  color: #212529;
-  background-color: #fff;
-}
-
-.usuarios-module .table thead th {
-  color: #212529;
-  background-color: #f1f3f5;
-}
-
-.usuarios-module .table tbody td {
-  color: #212529;
-  background-color: #fff;
-}
-
-.usuarios-module .form-control,
-.usuarios-module .form-select,
-.usuarios-module .input-group-text {
-  color: #212529;
-  background-color: #fff;
-  border-color: #ced4da;
-}
-
-.usuarios-module .form-control::placeholder {
-  color: #6c757d;
-}
-
-.usuarios-module .text-secondary {
-  color: #6c757d !important;
 }
