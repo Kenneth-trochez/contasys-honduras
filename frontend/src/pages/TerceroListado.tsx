@@ -6,12 +6,11 @@ import {
   type Tercero,
 } from '../api/terceros';
 import { EstadoConfirmDialog } from '../components/EstadoConfirmDialog';
-import { Search, Edit, EyeOff, Eye, Plus } from '../components/Icons';
+import { Search, Edit, Plus } from '../components/Icons';
 
-const TIPO_OPTIONS: ('Cliente' | 'Proveedor' | 'Ambos')[] = [
+const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
   'Cliente',
   'Proveedor',
-  'Ambos',
 ];
 const ESTADO_OPTIONS: ('Activo' | 'Inactivo')[] = ['Activo', 'Inactivo'];
 
@@ -197,7 +196,7 @@ export function ListadoTerceros() {
                             </button>
                           </Link>
                           <button
-                            className="btn btn-outline btn-sm"
+                            className={`btn btn-outline btn-sm ${t.estado === 'Activo' ? 'btn-outline-danger' : 'btn-outline-success'}`}
                             onClick={() =>
                               confirmarCambio(
                                 t.id_tercero,
@@ -205,13 +204,9 @@ export function ListadoTerceros() {
                                 t.estado,
                               )
                             }
-                            title="Cambiar estado"
+                            title={t.estado === 'Activo' ? 'Desactivar' : 'Activar'}
                           >
-                            {t.estado === 'Activo' ? (
-                              <EyeOff size={16} strokeWidth={1.5} />
-                            ) : (
-                              <Eye size={16} strokeWidth={1.5} />
-                            )}
+                            {t.estado === 'Activo' ? 'Desactivar' : 'Activar'}
                           </button>
                         </td>
                       </tr>
