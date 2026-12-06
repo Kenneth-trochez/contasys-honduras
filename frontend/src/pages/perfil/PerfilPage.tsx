@@ -10,7 +10,7 @@ const PerfilPage = () => {
       <div className="app-content-header">
         <div className="container-fluid">
           <h3 className="mb-0">Mi perfil</h3>
-          <p className="text-secondary mb-0 mt-1">Información de la cuenta que utiliza el sistema.</p>
+          <p className="text-body-secondary mb-0 mt-1">Información de la cuenta que utiliza el sistema.</p>
         </div>
       </div>
       <div className="app-content pt-3">
@@ -27,7 +27,7 @@ const PerfilPage = () => {
                   <div className="table-responsive">
                     <table className="table table-bordered align-middle mb-0"><tbody>
                       <tr><th className="profile-label">Nombre completo</th><td>{nombre}</td></tr>
-                      <tr><th className="profile-label">Correo electrónico</th><td>{usuario?.email || 'No disponible'}</td></tr>
+                      <tr><th className="profile-label">Correo electrónico</th><td className="text-break">{usuario?.email || 'No disponible'}</td></tr>
                       <tr><th className="profile-label">Rol</th><td>{usuario?.rol?.nombre_rol || 'No asignado'}</td></tr>
                       <tr><th className="profile-label">Estado</th><td>{usuario?.estado || 'Sesión autenticada'}</td></tr>
                     </tbody></table>
