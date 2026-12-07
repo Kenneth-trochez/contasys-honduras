@@ -1,4 +1,7 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
+
+import CargandoPagina from '../components/CargandoPagina';
 
 import Navbar from '../components/layout/Navbar';
 import Sidebar from '../components/layout/Sidebar';
@@ -15,7 +18,10 @@ const AdminLayout = () => {
       <main className="app-main">
         <div className="app-content">
           <div className="container-fluid p-4">
-            <Outlet />
+            {/* Mientras se descarga una pantalla, el menú y la barra superior siguen visibles. */}
+            <Suspense fallback={<CargandoPagina />}>
+              <Outlet />
+            </Suspense>
           </div>
         </div>
       </main>
