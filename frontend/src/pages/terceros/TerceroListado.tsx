@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import Alerta from '../../components/Alerta';
 import {
   listarTerceros,
   type Tercero,
-} from '../api/terceros';
-import { Search, Edit, Plus } from '../components/Icons';
-import { useAuth } from '../context/AuthContext';
-import { puedeEditarTerceros } from '../utils/sesion';
+} from '../../api/terceros';
+import { Search, Edit, Plus } from '../../components/Icons';
+import { useAuth } from '../../context/AuthContext';
+import { puedeEditarTerceros } from '../../utils/sesion';
 
 const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
   'Cliente',
@@ -18,6 +19,8 @@ export function ListadoTerceros() {
   const { usuario } = useAuth();
   // Crear lo puede hacer también el auxiliar contable; editar y cambiar el estado, no (routes/terceros.ts).
   const puedeEditar = puedeEditarTerceros(usuario);
+  // Mensaje que deja el formulario al guardar (navigate con state), como en Productos.
+  const exito = (useLocation().state as { exito?: string } | null)?.exito ?? '';
   const [terceros, setTerceros] = useState<Tercero[]>([]);
   const [filtros, setFiltros] = useState<{
     tipo: string;
@@ -76,6 +79,7 @@ export function ListadoTerceros() {
           </Link>
         </div>
 
+        <Alerta variante="success" mensaje={exito} />
         {loading && <div className="alert alert-info" role="status">Cargando terceros...</div>}
 
         {error && (

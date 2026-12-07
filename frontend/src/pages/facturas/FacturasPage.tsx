@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import BadgeEstadoFactura from '../../components/BadgeEstadoFactura';
 import { useAuth } from '../../context/AuthContext';
 import { listarTerceros } from '../../api/terceros';
 import { puedeGestionarFacturas } from '../../utils/sesion';
 import FacturaFormModal from './FacturaFormModal';
 import ConfirmarEstadoModal from './ConfirmarEstadoModal';
-import { cambiarEstadoFactura, crearFactura, editarFactura, listarFacturas } from './facturas.service';
-import type { EstadoFactura, Factura, FacturaInput } from './facturas.types';
+import { cambiarEstadoFactura, crearFactura, editarFactura, listarFacturas } from '../../api/facturas';
+import type { EstadoFactura, Factura, FacturaInput } from '../../types/facturas';
 import './facturas.css';
 
 // "2026-12-06" -> "06/12/2026" sin pasar por Date (evita que la zona horaria cambie el día).
@@ -250,9 +251,7 @@ const FacturasPage = () => {
                           <td className="text-end text-nowrap">{formatearMonto(factura.impuesto_isv)}</td>
                           <td className="text-end text-nowrap"><strong>{formatearMonto(factura.total)}</strong></td>
                           <td>
-                            <span className={`badge ${factura.estado === 'Anulada' ? 'text-bg-danger' : factura.estado === 'Pagada' ? 'text-bg-success' : 'text-bg-warning'}`}>
-                              {factura.estado}
-                            </span>
+                            <BadgeEstadoFactura estado={factura.estado} />
                           </td>
                           {puedeGestionar && (
                             <td className="text-end text-nowrap">

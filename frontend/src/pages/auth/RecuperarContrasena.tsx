@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client';
-import { restablecerContrasena, solicitarRecuperacion } from '../api/auth';
+import { ApiError } from '../../api/client';
+import { restablecerContrasena, solicitarRecuperacion } from '../../api/auth';
 
 type Paso = 'correo' | 'pin' | 'exito';
 

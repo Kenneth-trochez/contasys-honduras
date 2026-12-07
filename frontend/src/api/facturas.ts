@@ -1,5 +1,5 @@
-import client, { ApiError } from '../../api/client';
-import type { EstadoFactura, Factura, FacturaInput, FiltrosFactura } from './facturas.types';
+import client, { ApiError } from './client';
+import type { EstadoFactura, Factura, FacturaInput, FiltrosFactura } from '../types/facturas';
 
 export { ApiError as FacturasApiError };
 

@@ -3,8 +3,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import type { Rol, Usuario, UsuarioInput } from './usuarios.types';
-import { UsuariosApiError } from './usuarios.service';
+import type { Rol, Usuario, UsuarioInput } from '../../types/usuarios';
+import { UsuariosApiError } from '../../api/usuarios';
 
 interface UsuarioFormModalProps {
   usuario: Usuario | null;

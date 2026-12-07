@@ -6,10 +6,11 @@ import {
   actualizarTercero,
   type TerceroInput,
   type EstadoTercero,
-} from '../api/terceros';
-import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/Icons';
-import { useAuth } from '../context/AuthContext';
-import { puedeEditarTerceros } from '../utils/sesion';
+} from '../../api/terceros';
+import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../../components/Icons';
+import { ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { puedeEditarTerceros } from '../../utils/sesion';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -107,6 +108,7 @@ export function FormularioTercero() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setServerError('');
     if (!validar()) return;
 
@@ -132,10 +134,13 @@ export function FormularioTercero() {
         await crearTercero(payload);
       }
 
-      navigate('/terceros');
-    } catch (err: any) {
-      const errores = Array.isArray(err?.errors) ? err.errors.join('. ') : '';
-      setServerError(errores || err?.message || 'Error al guardar el tercero');
+      const nombre = payload.nombre_razon_social;
+      navigate('/terceros', {
+        state: { exito: esEditar ? `Tercero «${nombre}» actualizado correctamente.` : `Tercero «${nombre}» creado correctamente.` },
+      });
+    } catch (err: unknown) {
+      const errores = err instanceof ApiError && err.errors?.length ? err.errors.join('. ') : '';
+      setServerError(errores || (err instanceof Error ? err.message : 'Error al guardar el tercero.'));
     } finally {
       setSaving(false);
     }
@@ -176,7 +181,7 @@ export function FormularioTercero() {
 
         <div className="card">
           <div className="card-body">
-            <form onSubmit={handleSubmit} className="form-grid">
+            <form onSubmit={handleSubmit} className="form-grid" noValidate>
               <div className="field-row">
                 <div className="field">
                   <span>Tipo de tercero</span>
