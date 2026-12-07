@@ -25,7 +25,7 @@ const FilaProducto = ({ producto, puedeGestionar, onCambiarEstado }: Props) => {
       <td className="text-end">{formatearMoneda(producto.precioCompra)}</td>
       <td className="text-end">{formatearMoneda(producto.precioVenta)}</td>
       <td
-        className={`text-end ${stockBajo ? 'text-danger fw-bold' : ''}`}
+        className={`text-end ${stockBajo ? 'text-danger-emphasis fw-bold' : ''}`}
         title={stockBajo ? 'Stock en o por debajo del mínimo' : undefined}
       >
         {producto.stockActual}
