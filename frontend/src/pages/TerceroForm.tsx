@@ -8,6 +8,8 @@ import {
   type EstadoTercero,
 } from '../api/terceros';
 import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/Icons';
+import { useAuth } from '../context/AuthContext';
+import { puedeEditarTerceros } from '../utils/sesion';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,32 +37,38 @@ export function FormularioTercero() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (esEditar && id) {
-      cargar(id);
-    }
-  }, [esEditar, id]);
+  const { usuario } = useAuth();
+  const sinPermisoEdicion = esEditar && !puedeEditarTerceros(usuario);
 
-  const cargar = async (id: string) => {
-    setLoading(true);
-    setServerError('');
-    try {
-      const t = await obtenerTercero(Number(id));
-      setTercero({
-        tipo_tercero: t.tipo_tercero,
-        nombre_razon_social: t.nombre_razon_social,
-        rtn: t.rtn ?? '',
-        telefono: t.telefono ?? '',
-        email: t.email ?? '',
-        direccion: t.direccion ?? '',
-        estado: t.estado,
-      });
-    } catch (err: any) {
-      setServerError(err?.message || 'No se pudo cargar el tercero');
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    if (!esEditar || !id || sinPermisoEdicion) return;
+    let vigente = true;
+    const cargar = async () => {
+      setLoading(true);
+      setServerError('');
+      try {
+        const t = await obtenerTercero(Number(id));
+        if (!vigente) return;
+        setTercero({
+          tipo_tercero: t.tipo_tercero,
+          nombre_razon_social: t.nombre_razon_social,
+          rtn: t.rtn ?? '',
+          telefono: t.telefono ?? '',
+          email: t.email ?? '',
+          direccion: t.direccion ?? '',
+          estado: t.estado,
+        });
+      } catch (err: unknown) {
+        if (vigente) setServerError(err instanceof Error ? err.message : 'No se pudo cargar el tercero.');
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    void cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [esEditar, id, sinPermisoEdicion]);
 
   const setField = (k: keyof TerceroInput, v: string) => {
     setTercero((prev) => ({ ...prev, [k]: v }));
@@ -135,14 +143,27 @@ export function FormularioTercero() {
 
   if (loading) return <div className="loading">Cargando información del tercero...</div>;
 
+  if (sinPermisoEdicion) {
+    return (
+      <div className="terceros-module page">
+        <div className="container">
+          <div className="alert alert-warning" role="alert">
+            Tu rol no tiene permiso para editar terceros. Solo el administrador y el contador pueden hacerlo.
+          </div>
+          <Link to="/terceros" className="btn btn-outline">
+            <ArrowLeft size={16} strokeWidth={1.5} /> Volver al listado
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="terceros-module page">
       <div className="container">
         <div className="page-header">
-          <Link to="/terceros">
-            <button className="btn btn-outline">
-              <ArrowLeft size={16} strokeWidth={1.5} /> Volver
-            </button>
+          <Link to="/terceros" className="btn btn-outline">
+            <ArrowLeft size={16} strokeWidth={1.5} /> Volver
           </Link>
           <h1 className="page-title">
             {esEditar ? 'Editar tercero' : 'Nuevo tercero'}

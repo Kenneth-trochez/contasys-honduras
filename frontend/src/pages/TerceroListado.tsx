@@ -5,6 +5,8 @@ import {
   type Tercero,
 } from '../api/terceros';
 import { Search, Edit, Plus } from '../components/Icons';
+import { useAuth } from '../context/AuthContext';
+import { puedeEditarTerceros } from '../utils/sesion';
 
 const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
   'Cliente',
@@ -13,34 +15,45 @@ const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
 const ESTADO_OPTIONS: ('Activo' | 'Inactivo')[] = ['Activo', 'Inactivo'];
 
 export function ListadoTerceros() {
+  const { usuario } = useAuth();
+  // Crear lo puede hacer también el auxiliar contable; editar y cambiar el estado, no (routes/terceros.ts).
+  const puedeEditar = puedeEditarTerceros(usuario);
   const [terceros, setTerceros] = useState<Tercero[]>([]);
   const [filtros, setFiltros] = useState<{
     tipo: string;
     estado: string;
     buscar: string;
   }>({ tipo: '', estado: '', buscar: '' });
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const cargar = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await listarTerceros({
-        tipo: filtros.tipo || undefined,
-        estado: filtros.estado || undefined,
-        buscar: filtros.buscar || undefined,
-      });
-      setTerceros(data);
-    } catch (err: any) {
-      setError(err?.message || 'No se pudo cargar el listado');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
-    cargar();
+    let vigente = true;
+    listarTerceros({
+      tipo: filtros.tipo || undefined,
+      estado: filtros.estado || undefined,
+      buscar: filtros.buscar || undefined,
+    })
+      .then((data) => {
+        if (!vigente) return;
+        setTerceros(data);
+        setError('');
+      })
+      .catch((err: unknown) => {
+        if (vigente) setError(err instanceof Error ? err.message : 'No se pudo cargar el listado de terceros.');
+      })
+      .finally(() => {
+        if (vigente) setLoading(false);
+      });
+    return () => {
+      vigente = false;
+    };
   }, [filtros.tipo, filtros.estado, filtros.buscar]);
+
+  const cambiarFiltro = (cambio: Partial<typeof filtros>) => {
+    setLoading(true);
+    setFiltros((actual) => ({ ...actual, ...cambio }));
+  };
 
   const estadoBadge = (estado: string) => (
     <span className={`badge badge-${estado.toLowerCase()}`}>{estado}</span>
@@ -58,10 +71,8 @@ export function ListadoTerceros() {
             <h1 className="page-title">Terceros</h1>
             <p className="page-sub">Gestión de clientes y proveedores</p>
           </div>
-          <Link to="/terceros/nuevo">
-            <button className="btn btn-primary">
-              <Plus size={16} strokeWidth={1.5} /> Nuevo tercero
-            </button>
+          <Link to="/terceros/nuevo" className="btn btn-primary">
+            <Plus size={16} strokeWidth={1.5} /> Nuevo tercero
           </Link>
         </div>
 
@@ -80,7 +91,7 @@ export function ListadoTerceros() {
               className="input select"
               value={filtros.tipo}
               onChange={(e) =>
-                setFiltros({ ...filtros, tipo: e.target.value })
+                cambiarFiltro({ tipo: e.target.value })
               }
             >
               <option value="">Todos</option>
@@ -97,7 +108,7 @@ export function ListadoTerceros() {
               className="input select"
               value={filtros.estado}
               onChange={(e) =>
-                setFiltros({ ...filtros, estado: e.target.value })
+                cambiarFiltro({ estado: e.target.value })
               }
             >
               <option value="">Todos</option>
@@ -115,7 +126,7 @@ export function ListadoTerceros() {
               placeholder="Buscar por nombre o razón social..."
               value={filtros.buscar}
               onChange={(e) =>
-                setFiltros({ ...filtros, buscar: e.target.value })
+                cambiarFiltro({ buscar: e.target.value })
               }
             />
           </div>
@@ -134,14 +145,14 @@ export function ListadoTerceros() {
                     <th style={{ width: 130 }}>Teléfono</th>
                     <th style={{ width: 170 }}>Correo</th>
                     <th style={{ width: 100 }}>Estado</th>
-                    <th style={{ width: 170 }}>Acciones</th>
+                    {puedeEditar && <th style={{ width: 170 }}>Acciones</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {terceros.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="empty">
-                        No se encontraron terceros.
+                      <td colSpan={puedeEditar ? 8 : 7} className="empty">
+                        {loading ? 'Cargando terceros...' : 'No se encontraron terceros.'}
                       </td>
                     </tr>
                   ) : (
@@ -154,16 +165,18 @@ export function ListadoTerceros() {
                         <td>{t.telefono ?? '—'}</td>
                         <td>{t.email ?? '—'}</td>
                         <td>{estadoBadge(t.estado)}</td>
-                        <td className="actions">
-                          <Link to={`/terceros/${t.id_tercero}/editar`}>
-                            <button
+                        {puedeEditar && (
+                          <td className="actions">
+                            <Link
+                              to={`/terceros/${t.id_tercero}/editar`}
                               className="btn btn-outline btn-sm"
                               title="Editar"
+                              aria-label={`Editar ${t.nombre_razon_social}`}
                             >
                               <Edit size={16} strokeWidth={1.5} />
-                            </button>
-                          </Link>
-                        </td>
+                            </Link>
+                          </td>
+                        )}
                       </tr>
                     ))
                   )}
