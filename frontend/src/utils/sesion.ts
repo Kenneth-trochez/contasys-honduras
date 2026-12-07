@@ -17,3 +17,10 @@ export const esAdministrador = (usuario: Usuario | null): boolean => {
   const rol = usuario?.rol?.nombre_rol ?? '';
   return rol.toLowerCase().trim() === 'administrador';
 };
+
+// Crear, editar, anular y reactivar facturas: administrador y contador (el auxiliar solo consulta).
+export const puedeGestionarFacturas = tieneRolDeEscritura;
+
+// Editar y cambiar el estado de terceros: administrador y contador. Crear también el auxiliar contable
+// (así está definido en el backend, routes/terceros.ts).
+export const puedeEditarTerceros = tieneRolDeEscritura;
