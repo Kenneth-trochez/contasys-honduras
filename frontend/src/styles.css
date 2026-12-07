@@ -189,7 +189,7 @@
 
 .terceros-module tr:hover td{ background: var(--cs-gray-50); }
 
-.terceros-module .actions{ display: flex; gap: 0.5rem; }
+.terceros-module .actions:not(td){ display: flex; gap: 0.5rem; }
 
 /* Celdas más compactas y acciones en una sola línea para que no se corten en pantallas de 1366 px. */
 .terceros-module th,
