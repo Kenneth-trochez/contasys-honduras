@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   listarTerceros,
-  cambiarEstadoTercero,
   type Tercero,
 } from '../api/terceros';
-import { EstadoConfirmDialog } from '../components/EstadoConfirmDialog';
 import { Search, Edit, Plus } from '../components/Icons';
 
 const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
@@ -23,14 +21,6 @@ export function ListadoTerceros() {
   }>({ tipo: '', estado: '', buscar: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [dialog, setDialog] = useState<{
-    open: boolean;
-    id: number;
-    nombre: string;
-    estado: 'Activo' | 'Inactivo';
-  } | null>(null);
-  const [dialogLoading, setDialogLoading] = useState(false);
-
   const cargar = async () => {
     setLoading(true);
     setError('');
@@ -51,28 +41,6 @@ export function ListadoTerceros() {
   useEffect(() => {
     cargar();
   }, [filtros.tipo, filtros.estado, filtros.buscar]);
-
-  const confirmarCambio = (
-    id: number,
-    nombre: string,
-    estado: 'Activo' | 'Inactivo',
-  ) => {
-    setDialog({ open: true, id, nombre, estado });
-  };
-
-  const ejecutarCambio = async (nuevoEstado: 'Activo' | 'Inactivo') => {
-    if (!dialog) return;
-    setDialogLoading(true);
-    try {
-      await cambiarEstadoTercero(dialog.id, nuevoEstado);
-      setDialog(null);
-      await cargar();
-    } catch (err: any) {
-      setError(err?.message || 'No se pudo cambiar el estado');
-    } finally {
-      setDialogLoading(false);
-    }
-  };
 
   const estadoBadge = (estado: string) => (
     <span className={`badge badge-${estado.toLowerCase()}`}>{estado}</span>
@@ -195,19 +163,6 @@ export function ListadoTerceros() {
                               <Edit size={16} strokeWidth={1.5} />
                             </button>
                           </Link>
-                          <button
-                            className={`btn btn-outline btn-sm ${t.estado === 'Activo' ? 'btn-outline-danger' : 'btn-outline-success'}`}
-                            onClick={() =>
-                              confirmarCambio(
-                                t.id_tercero,
-                                t.nombre_razon_social,
-                                t.estado,
-                              )
-                            }
-                            title={t.estado === 'Activo' ? 'Desactivar' : 'Activar'}
-                          >
-                            {t.estado === 'Activo' ? 'Desactivar' : 'Activar'}
-                          </button>
                         </td>
                       </tr>
                     ))
@@ -218,16 +173,6 @@ export function ListadoTerceros() {
           </div>
         </div>
 
-        {dialog && (
-          <EstadoConfirmDialog
-            open={dialog.open}
-            onClose={() => setDialog(null)}
-            nombre={dialog.nombre}
-            estadoActual={dialog.estado}
-            onConfirm={ejecutarCambio}
-            loading={dialogLoading}
-          />
-        )}
       </div>
     </div>
   );

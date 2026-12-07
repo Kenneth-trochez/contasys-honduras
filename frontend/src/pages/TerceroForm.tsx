@@ -229,7 +229,6 @@ export function FormularioTercero() {
                     <Mail size={16} strokeWidth={1.5} />
                     <input
                       className={`input ${errors.email ? 'error' : ''}`}
-                      type="email"
                       placeholder="contacto@example.com"
                       value={tercero.email ?? ''}
                       onChange={(e) => setField('email', e.target.value)}
