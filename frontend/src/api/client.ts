@@ -28,7 +28,7 @@ client.interceptors.request.use((config) => {
 
 client.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ message?: string; errors?: string[] }>) => {
+  (error: AxiosError<{ message?: string; mensaje?: string; errors?: string[] }>) => {
     const status = error.response?.status;
     const url = error.config?.url || '';
     const esEndpointPublico = [
@@ -38,8 +38,6 @@ client.interceptors.response.use(
       '/auth/me',
     ].some((endpoint) => url.includes(endpoint));
 
-    // No cerrar ni redirigir por credenciales incorrectas o errores del flujo
-    // de recuperación. Un 401 en un módulo protegido sí invalida la sesión.
     if (status === 401 && !esEndpointPublico) {
       window.dispatchEvent(new Event('contasys:unauthorized'));
     }
@@ -47,7 +45,7 @@ client.interceptors.response.use(
     const data = error.response?.data;
     return Promise.reject(
       new ApiError(
-        data?.message || error.message || 'Error al procesar la solicitud',
+        data?.message || data?.mensaje || error.message || 'Error al procesar la solicitud',
         status ?? 500,
         Array.isArray(data?.errors) ? data.errors : undefined,
       ),
