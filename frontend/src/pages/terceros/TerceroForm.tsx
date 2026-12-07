@@ -177,7 +177,7 @@ export function FormularioTercero() {
 
         <div className="card">
           <div className="card-body">
-            <form onSubmit={handleSubmit} className="form-grid">
+            <form onSubmit={handleSubmit} className="form-grid" noValidate>
               <div className="field-row">
                 <div className="field">
                   <span>Tipo de tercero</span>
