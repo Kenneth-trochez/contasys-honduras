@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listarProductos } from '../../api/productos';
 import { listarMovimientos } from '../../api/inventario';
 import { listarTerceros } from '../../api/terceros';
@@ -42,13 +42,22 @@ const number = (value: string | number | null | undefined) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+// Las fechas llegan como AAAA-MM-DD. Se leen como fecha local: new Date('2026-12-06') la toma
+// como medianoche UTC y en Honduras (UTC-6) mostraba el día anterior.
 const fechaValida = (value?: string) => {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+  const partes = value?.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!partes) return null;
+  return new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
 };
 
-const inicioMes = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+const formatoFecha = (value?: string) => {
+  const date = fechaValida(value);
+  return date
+    ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`
+    : '—';
+};
+
+const NO_DISPONIBLE = 'No disponible';
 
 const crearMeses = () => {
   const hoy = new Date();
@@ -76,9 +85,8 @@ const DashboardPage = () => {
   const [cargando, setCargando] = useState(true);
   const [actualizado, setActualizado] = useState<Date | null>(null);
 
-  const cargarDashboard = async () => {
-    setCargando(true);
-
+  // Consulta todos los módulos y devuelve el resumen (no toca el estado del componente).
+  const obtenerDatos = useCallback(async (): Promise<DashboardData> => {
     // Cada módulo se consulta de forma independiente: un endpoint sin permiso
     // o temporalmente fuera de servicio no debe tumbar todo el Dashboard.
     const [productos, movimientos, terceros, cuentas, asientos, facturas, usuarios] =
@@ -101,7 +109,7 @@ const DashboardPage = () => {
       return { data: [] as unknown as T, error: mensaje };
     };
 
-    setDatos({
+    return {
       productos: convertir(productos, 'Productos'),
       movimientos: convertir(movimientos, 'Inventario'),
       terceros: convertir(terceros, 'Terceros'),
@@ -109,14 +117,29 @@ const DashboardPage = () => {
       asientos: convertir(asientos, 'Asientos'),
       facturas: convertir(facturas, 'Facturación'),
       usuarios: convertir(usuarios, 'Usuarios'),
-    });
+    };
+  }, []);
+
+  const aplicar = (nuevos: DashboardData) => {
+    setDatos(nuevos);
     setActualizado(new Date());
     setCargando(false);
   };
 
   useEffect(() => {
-    void cargarDashboard();
-  }, []);
+    let vigente = true;
+    void obtenerDatos().then((nuevos) => {
+      if (vigente) aplicar(nuevos);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [obtenerDatos]);
+
+  const actualizar = () => {
+    setCargando(true);
+    void obtenerDatos().then(aplicar);
+  };
 
   const resumen = useMemo(() => {
     const productos = datos.productos.data;
@@ -149,9 +172,11 @@ const DashboardPage = () => {
       }
     });
 
+    const nombres = new Map(terceros.map((t) => [t.id_tercero, t.nombre_razon_social]));
     const recientes = [...facturas]
       .sort((a, b) => (fechaValida(b.fecha_emision)?.getTime() ?? 0) - (fechaValida(a.fecha_emision)?.getTime() ?? 0))
-      .slice(0, 5);
+      .slice(0, 5)
+      .map((factura) => ({ ...factura, cliente: nombres.get(factura.id_tercero) ?? `Cliente #${factura.id_tercero}` }));
 
     const movimientos = datos.movimientos.data;
     const entradas = movimientos.filter((m) => m.tipoMovimiento === 'Entrada').length;
@@ -188,12 +213,12 @@ const DashboardPage = () => {
         <div className="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <h3 className="mb-0">Dashboard</h3>
-            <p className="text-secondary mb-0 mt-1">Resumen general de ContaSys Honduras</p>
+            <p className="text-body-secondary mb-0 mt-1">Resumen general de ContaSys Honduras</p>
           </div>
           <div className="d-flex align-items-center gap-2">
-            {actualizado && <small className="text-secondary">Actualizado: {actualizado.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' })}</small>}
-            <button className="btn btn-outline-primary btn-sm" onClick={() => void cargarDashboard()} disabled={cargando}>
-              <i className={`bi bi-arrow-clockwise me-1 ${cargando ? 'dashboard-spin' : ''}`} />
+            {actualizado && <small className="text-body-secondary">Actualizado: {actualizado.toLocaleTimeString('es-HN', { hour: '2-digit', minute: '2-digit' })}</small>}
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={actualizar} disabled={cargando}>
+              <i className={`bi bi-arrow-clockwise me-1 ${cargando ? 'dashboard-spin' : ''}`} aria-hidden="true" />
               Actualizar
             </button>
           </div>
@@ -212,26 +237,26 @@ const DashboardPage = () => {
           <div className="row g-3 mb-3">
             <div className="col-12 col-sm-6 col-xl-3">
               <div className="dashboard-kpi kpi-blue">
-                <div><span>Productos registrados</span><strong>{cargando ? '—' : resumen.productos}</strong><small>{resumen.productosActivos} activos</small></div>
-                <i className="bi bi-box-seam" />
+                <div><span>Productos registrados</span><strong className={!cargando && datos.productos.error ? 'kpi-nd' : undefined}>{cargando ? '—' : datos.productos.error ? NO_DISPONIBLE : resumen.productos}</strong><small>{datos.productos.error ? 'Sin datos de productos' : `${resumen.productosActivos} activos`}</small></div>
+                <i className="bi bi-box-seam" aria-hidden="true" />
               </div>
             </div>
             <div className="col-12 col-sm-6 col-xl-3">
               <div className="dashboard-kpi kpi-green">
-                <div><span>Facturas vigentes</span><strong>{cargando ? '—' : resumen.facturas}</strong><small>{money(resumen.facturacionTotal)} facturado</small></div>
-                <i className="bi bi-receipt" />
+                <div><span>Facturas vigentes</span><strong className={!cargando && datos.facturas.error ? 'kpi-nd' : undefined}>{cargando ? '—' : datos.facturas.error ? NO_DISPONIBLE : resumen.facturas}</strong><small>{datos.facturas.error ? 'Sin datos de facturación' : `${money(resumen.facturacionTotal)} facturado`}</small></div>
+                <i className="bi bi-receipt" aria-hidden="true" />
               </div>
             </div>
             <div className="col-12 col-sm-6 col-xl-3">
               <div className="dashboard-kpi kpi-purple">
-                <div><span>Clientes registrados</span><strong>{cargando ? '—' : resumen.clientes}</strong><small>{resumen.proveedores} proveedores</small></div>
-                <i className="bi bi-people" />
+                <div><span>Clientes registrados</span><strong className={!cargando && datos.terceros.error ? 'kpi-nd' : undefined}>{cargando ? '—' : datos.terceros.error ? NO_DISPONIBLE : resumen.clientes}</strong><small>{datos.terceros.error ? 'Sin datos de terceros' : `${resumen.proveedores} proveedores`}</small></div>
+                <i className="bi bi-people" aria-hidden="true" />
               </div>
             </div>
             <div className="col-12 col-sm-6 col-xl-3">
               <div className="dashboard-kpi kpi-orange">
-                <div><span>Productos con stock bajo</span><strong>{cargando ? '—' : resumen.stockBajo.length}</strong><small>Stock actual ≤ stock mínimo</small></div>
-                <i className="bi bi-exclamation-triangle" />
+                <div><span>Productos con stock bajo</span><strong className={!cargando && datos.productos.error ? 'kpi-nd' : undefined}>{cargando ? '—' : datos.productos.error ? NO_DISPONIBLE : resumen.stockBajo.length}</strong><small>Stock actual ≤ stock mínimo</small></div>
+                <i className="bi bi-exclamation-triangle" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -239,7 +264,7 @@ const DashboardPage = () => {
           <div className="row g-3 mb-3">
             <div className="col-12 col-xl-8">
               <section className="card dashboard-card h-100">
-                <div className="card-header"><div><h5 className="mb-0">Facturación de los últimos 6 meses</h5><small className="text-secondary">Suma de facturas emitidas y pagadas; excluye anuladas</small></div></div>
+                <div className="card-header"><div><h5 className="mb-0">Facturación de los últimos 6 meses</h5><small className="text-body-secondary">Suma de facturas emitidas y pagadas; excluye anuladas</small></div></div>
                 <div className="card-body">
                   <div className="dashboard-chart">
                     {resumen.meses.map((mes) => (
@@ -255,9 +280,9 @@ const DashboardPage = () => {
             </div>
             <div className="col-12 col-xl-4">
               <section className="card dashboard-card h-100">
-                <div className="card-header"><div><h5 className="mb-0">Actividad del inventario</h5><small className="text-secondary">Movimientos registrados</small></div></div>
+                <div className="card-header"><div><h5 className="mb-0">Actividad del inventario</h5><small className="text-body-secondary">Movimientos registrados</small></div></div>
                 <div className="card-body">
-                  <div className="dashboard-movement-total">{cargando ? '—' : totalMovimientos}<span> movimientos</span></div>
+                  <div className={`dashboard-movement-total ${!cargando && datos.movimientos.error ? 'kpi-nd' : ''}`}>{cargando ? '—' : datos.movimientos.error ? NO_DISPONIBLE : totalMovimientos}<span> movimientos</span></div>
                   <div className="dashboard-progress"><span className="movement-entry" style={{ width: `${totalMovimientos ? (resumen.entradas / totalMovimientos) * 100 : 0}%` }} /><span className="movement-exit" style={{ width: `${totalMovimientos ? (resumen.salidas / totalMovimientos) * 100 : 0}%` }} /><span className="movement-adjust" style={{ width: `${totalMovimientos ? (resumen.ajustes / totalMovimientos) * 100 : 0}%` }} /></div>
                   <div className="dashboard-legend"><span><i className="legend-entry" />Entradas <b>{resumen.entradas}</b></span><span><i className="legend-exit" />Salidas <b>{resumen.salidas}</b></span><span><i className="legend-adjust" />Ajustes <b>{resumen.ajustes}</b></span></div>
                 </div>
@@ -271,9 +296,9 @@ const DashboardPage = () => {
                 <div className="card-header"><h5 className="mb-0">Resumen contable</h5></div>
                 <div className="card-body">
                   <div className="dashboard-account-grid">
-                    <div><span>Cuentas contables</span><strong>{cargando ? '—' : resumen.cuentas}</strong></div>
-                    <div><span>Asientos registrados</span><strong>{cargando ? '—' : resumen.asientos}</strong></div>
-                    <div><span>Asientos publicados</span><strong>{cargando ? '—' : resumen.asientosPublicados}</strong></div>
+                    <div><span>Cuentas contables</span><strong>{cargando ? '—' : datos.cuentas.error ? 'N/D' : resumen.cuentas}</strong></div>
+                    <div><span>Asientos registrados</span><strong>{cargando ? '—' : datos.asientos.error ? 'N/D' : resumen.asientos}</strong></div>
+                    <div><span>Asientos publicados</span><strong>{cargando ? '—' : datos.asientos.error ? 'N/D' : resumen.asientosPublicados}</strong></div>
                     <div><span>Usuarios activos</span><strong>{datos.usuarios.error ? 'N/D' : cargando ? '—' : resumen.usuariosActivos}</strong></div>
                   </div>
                 </div>
@@ -284,10 +309,10 @@ const DashboardPage = () => {
                 <div className="card-header"><h5 className="mb-0">Productos que requieren atención</h5></div>
                 <div className="card-body p-0">
                   {resumen.stockBajo.length === 0 ? (
-                    <p className="text-secondary text-center py-4 mb-0">{cargando ? 'Consultando inventario...' : 'No hay productos con stock bajo.'}</p>
+                    <p className="text-body-secondary text-center py-4 mb-0">{cargando ? 'Consultando inventario...' : datos.productos.error ? 'Productos no disponibles en este momento.' : 'No hay productos con stock bajo.'}</p>
                   ) : (
                     <div className="table-responsive"><table className="table table-sm align-middle mb-0 dashboard-table"><thead><tr><th>Producto</th><th className="text-end">Stock</th><th className="text-end">Mínimo</th></tr></thead><tbody>
-                      {resumen.stockBajo.slice(0, 5).map((producto) => <tr key={producto.idProducto}><td><strong>{producto.nombreProducto}</strong><small className="d-block text-secondary">{producto.codigoProducto}</small></td><td className="text-end">{number(producto.stockActual).toLocaleString('es-HN')}</td><td className="text-end">{number(producto.stockMinimo).toLocaleString('es-HN')}</td></tr>)}
+                      {resumen.stockBajo.slice(0, 5).map((producto) => <tr key={producto.idProducto}><td><strong>{producto.nombreProducto}</strong><small className="d-block text-body-secondary">{producto.codigoProducto}</small></td><td className="text-end">{number(producto.stockActual).toLocaleString('es-HN')}</td><td className="text-end">{number(producto.stockMinimo).toLocaleString('es-HN')}</td></tr>)}
                     </tbody></table></div>
                   )}
                 </div>
@@ -299,10 +324,10 @@ const DashboardPage = () => {
             <div className="card-header"><h5 className="mb-0">Facturas recientes</h5></div>
             <div className="card-body p-0">
               {resumen.recientes.length === 0 ? (
-                <p className="text-secondary text-center py-4 mb-0">{cargando ? 'Consultando facturas...' : 'Todavía no hay facturas registradas.'}</p>
+                <p className="text-body-secondary text-center py-4 mb-0">{cargando ? 'Consultando facturas...' : datos.facturas.error ? 'Facturación no disponible en este momento.' : 'Todavía no hay facturas registradas.'}</p>
               ) : (
                 <div className="table-responsive"><table className="table table-hover align-middle mb-0 dashboard-table"><thead><tr><th>Número</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th className="text-end">Total</th></tr></thead><tbody>
-                  {resumen.recientes.map((factura) => <tr key={factura.id_factura}><td>{factura.numero_factura}</td><td>{factura.tercero_nombre || `Tercero #${factura.id_tercero}`}</td><td>{fechaValida(factura.fecha_emision)?.toLocaleDateString('es-HN') ?? '—'}</td><td><span className={`badge ${factura.estado === 'Anulada' ? 'text-bg-danger' : factura.estado === 'Pagada' ? 'text-bg-success' : 'text-bg-warning'}`}>{factura.estado}</span></td><td className="text-end fw-semibold">{money(number(factura.total))}</td></tr>)}
+                  {resumen.recientes.map((factura) => <tr key={factura.id_factura}><td>{factura.numero_factura}</td><td>{factura.cliente}</td><td className="text-nowrap">{formatoFecha(factura.fecha_emision)}</td><td><span className={`badge ${factura.estado === 'Anulada' ? 'text-bg-danger' : factura.estado === 'Pagada' ? 'text-bg-success' : 'text-bg-warning'}`}>{factura.estado}</span></td><td className="text-end fw-semibold">{money(number(factura.total))}</td></tr>)}
                 </tbody></table></div>
               )}
             </div>
