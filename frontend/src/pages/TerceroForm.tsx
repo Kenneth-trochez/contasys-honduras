@@ -8,6 +8,7 @@ import {
   type EstadoTercero,
 } from '../api/terceros';
 import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/Icons';
+import { ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { puedeEditarTerceros } from '../utils/sesion';
 
@@ -133,9 +134,9 @@ export function FormularioTercero() {
       }
 
       navigate('/terceros');
-    } catch (err: any) {
-      const errores = Array.isArray(err?.errors) ? err.errors.join('. ') : '';
-      setServerError(errores || err?.message || 'Error al guardar el tercero');
+    } catch (err: unknown) {
+      const errores = err instanceof ApiError && err.errors?.length ? err.errors.join('. ') : '';
+      setServerError(errores || (err instanceof Error ? err.message : 'Error al guardar el tercero.'));
     } finally {
       setSaving(false);
     }
