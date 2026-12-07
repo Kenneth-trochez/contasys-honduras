@@ -1,0 +1,21 @@
+/* Estilos del módulo Facturación. Todo va bajo .facturas-module / .facturas-modal. */
+
+/* El clearfix de AdminLTE (::after) actúa como un tercer elemento flex y centra el botón. */
+.facturas-module .card-header.d-flex::after {
+  display: none;
+}
+
+/* El CAI va debajo del número (es largo): se permite partirlo sin estirar la tabla. */
+.facturas-module .facturas-cai {
+  max-width: 14rem;
+  word-break: break-all;
+}
+
+/* Fondo oscuro detrás del modal (no se usa el backdrop de Bootstrap porque el modal es controlado por React). */
+.facturas-modal {
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+.facturas-modal .facturas-lineas td {
+  vertical-align: top;
+}

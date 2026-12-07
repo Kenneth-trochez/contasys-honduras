@@ -102,7 +102,7 @@ const FormularioProducto = ({ idProducto }: { idProducto?: string }) => {
       </div>
 
       {f.producto && (
-        <p className="text-secondary">
+        <p className="text-body-secondary">
           Stock actual: <strong>{f.producto.stockActual}</strong>. Solo cambia con movimientos de inventario.
         </p>
       )}

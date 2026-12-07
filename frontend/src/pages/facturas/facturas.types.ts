@@ -1,42 +1,45 @@
 export type EstadoFactura = 'Emitida' | 'Anulada' | 'Pagada';
 
+// Línea tal como la devuelve el backend (GET /api/facturas/:id).
 export interface DetalleFactura {
-  id_detalle?: number;
+  id_detalle_factura?: number;
   id_factura?: number;
+  id_producto: number | null;
   descripcion_item: string;
-  cantidad: number;
-  precio_unitario: number;
-  subtotal?: number;
-  impuesto_isv?: number;
-  total?: number;
+  cantidad: number | string;
+  precio_unitario: number | string;
+  subtotal_linea?: number | string;
 }
 
 export interface Factura {
   id_factura: number;
   numero_factura: string;
   cai: string;
-  fecha_emision: string;
+  fecha_emision: string; // AAAA-MM-DD
   id_tercero: number;
   id_usuario_emisor: number;
-  subtotal: number;
-  impuesto_isv: number;
-  total: number;
+  // El backend devuelve los DECIMAL como texto ("115.00").
+  subtotal: number | string;
+  impuesto_isv: number | string;
+  total: number | string;
   estado: EstadoFactura;
-  // Para mostrar el nombre del cliente en el listado, sin tener que buscarlo aparte
-  tercero_nombre?: string;
   detalles?: DetalleFactura[];
+}
+
+// Línea que se envía al crear o editar. Subtotal, ISV y total los calcula el backend.
+export interface DetalleFacturaInput {
+  id_producto?: number;
+  descripcion_item: string;
+  cantidad: number;
+  precio_unitario: number;
 }
 
 export interface FacturaInput {
   id_tercero: number;
-  id_usuario_emisor?: number;
-  numero_factura?: string;
-  cai?: string;
-  fecha_emision?: string;
-  subtotal: number;
-  impuesto_isv?: number;
-  total: number;
-  detalles?: DetalleFactura[];
+  numero_factura?: string; // solo al crear; el backend no permite cambiarlo
+  cai: string;
+  fecha_emision: string; // AAAA-MM-DD
+  detalles: DetalleFacturaInput[];
 }
 
 export interface FiltrosFactura {

@@ -1,24 +1,13 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 import { login as apiLogin, obtenerSesion, type Usuario } from '../api/auth';
+import { AuthContext } from './AuthContext';
 
-interface AuthContextType {
-  usuario: Usuario | null;
-  token: string | null;
-  loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
-  isAuthenticated: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const TOKEN_KEY = 'contasys_token';
 const USER_KEY = 'contasys_usuario';
 
@@ -106,10 +95,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }), [usuario, token, loading, iniciarSesion, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextType {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth debe utilizarse dentro de AuthProvider');
-  return context;
 }

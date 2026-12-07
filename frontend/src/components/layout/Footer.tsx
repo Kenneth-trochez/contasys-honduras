@@ -1,3 +1,6 @@
+// El año se calcula una vez al cargar la aplicación (no en cada render).
+const ANIO_ACTUAL = new Date().getFullYear();
+
 const Footer = () => {
   return (
     <footer className="app-footer">
@@ -6,7 +9,7 @@ const Footer = () => {
       </div>
 
       <strong>
-        Copyright &copy; {new Date().getFullYear()} ContaSys.
+        Copyright &copy; {ANIO_ACTUAL} ContaSys.
       </strong>
 
       {' '}Todos los derechos reservados.
