@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   listarTerceros,
   type Tercero,
-} from '../api/terceros';
-import { Search, Edit, Plus } from '../components/Icons';
-import { useAuth } from '../context/AuthContext';
-import { puedeEditarTerceros } from '../utils/sesion';
+} from '../../api/terceros';
+import { Search, Edit, Plus } from '../../components/Icons';
+import { useAuth } from '../../context/AuthContext';
+import { puedeEditarTerceros } from '../../utils/sesion';
 
 const TIPO_OPTIONS: ('Cliente' | 'Proveedor')[] = [
   'Cliente',

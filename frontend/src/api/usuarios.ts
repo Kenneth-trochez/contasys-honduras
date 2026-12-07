@@ -1,5 +1,5 @@
-import client, { ApiError } from '../../api/client';
-import type { EstadoUsuario, FiltrosUsuario, Rol, Usuario, UsuarioInput } from './usuarios.types';
+import client, { ApiError } from './client';
+import type { EstadoUsuario, FiltrosUsuario, Rol, Usuario, UsuarioInput } from '../types/usuarios';
 
 export { ApiError as UsuariosApiError };
 

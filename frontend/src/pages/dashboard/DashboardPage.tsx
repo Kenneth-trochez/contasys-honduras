@@ -4,14 +4,14 @@ import { listarMovimientos } from '../../api/inventario';
 import { listarTerceros } from '../../api/terceros';
 import { listarCuentas } from '../../api/cuentas';
 import { listarAsientos } from '../../api/asientos';
-import { listarUsuarios } from '../usuarios/usuarios.service';
-import { listarFacturas } from '../facturas/facturas.service';
+import { listarUsuarios } from '../../api/usuarios';
+import { listarFacturas } from '../../api/facturas';
 import type { Producto } from '../../types/productos';
 import type { MovimientoInventario } from '../../types/inventario';
 import type { Tercero } from '../../api/terceros';
 import type { Cuenta } from '../../api/cuentas';
 import type { Asiento } from '../../api/asientos';
-import type { Factura } from '../facturas/facturas.types';
+import type { Factura } from '../../types/facturas';
 import './dashboard.css';
 
 type UsuarioResumen = { id_usuario: number; estado: 'Activo' | 'Inactivo' };

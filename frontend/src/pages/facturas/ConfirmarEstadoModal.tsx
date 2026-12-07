@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Factura } from './facturas.types';
+import type { Factura } from '../../types/facturas';
 
 interface Props {
   factura: Factura;

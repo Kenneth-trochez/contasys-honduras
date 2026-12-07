@@ -6,11 +6,11 @@ import {
   actualizarTercero,
   type TerceroInput,
   type EstadoTercero,
-} from '../api/terceros';
-import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../components/Icons';
-import { ApiError } from '../api/client';
-import { useAuth } from '../context/AuthContext';
-import { puedeEditarTerceros } from '../utils/sesion';
+} from '../../api/terceros';
+import { Save, ArrowLeft, Building2, Mail, Phone, MapPin } from '../../components/Icons';
+import { ApiError } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { puedeEditarTerceros } from '../../utils/sesion';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

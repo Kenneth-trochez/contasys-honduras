@@ -12,10 +12,10 @@ import UsuariosPage from '../pages/usuarios/UsuariosPage';
 import AsientosPage from '../pages/asientos/AsientosPage'; // NUEVO (Asientos)
 import CuentasPage from '../pages/cuentas/CuentasPage'; // NUEVO (Cuentas)
 import FacturasPage from '../pages/facturas/FacturasPage';
-import { LoginPage } from '../pages/Login';
-import { RecuperarContrasenaPage } from '../pages/RecuperarContrasena';
-import { ListadoTerceros, } from '../pages/TerceroListado';
-import { FormularioTercero } from '../pages/TerceroForm';
+import { LoginPage } from '../pages/auth/Login';
+import { RecuperarContrasenaPage } from '../pages/auth/RecuperarContrasena';
+import { ListadoTerceros, } from '../pages/terceros/TerceroListado';
+import { FormularioTercero } from '../pages/terceros/TerceroForm';
 import ReportesPage from '../pages/reportes/ReportesPage';
 
 function RutaProtegida() {

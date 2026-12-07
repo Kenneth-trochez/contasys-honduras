@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import type { Usuario } from './usuarios.types';
-import { UsuariosApiError } from './usuarios.service';
+import type { Usuario } from '../../types/usuarios';
+import { UsuariosApiError } from '../../api/usuarios';
 
 interface ConfirmarEstadoModalProps {
   usuario: Usuario;

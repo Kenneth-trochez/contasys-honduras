@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { listarProductos } from '../../api/productos';
 import { listarTerceros, type Tercero } from '../../api/terceros';
 import type { Producto } from '../../types/productos';
-import { obtenerFactura } from './facturas.service';
-import type { Factura, FacturaInput } from './facturas.types';
+import { obtenerFactura } from '../../api/facturas';
+import type { Factura, FacturaInput } from '../../types/facturas';
 
 interface Props {
   factura: Factura | null;

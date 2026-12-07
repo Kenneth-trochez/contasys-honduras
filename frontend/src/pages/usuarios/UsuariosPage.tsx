@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 import UsuarioFormModal from './UsuarioFormModal';
 import ConfirmarEstadoModal from './ConfirmarEstadoModal';
-import { cambiarEstadoUsuario, crearUsuario, editarUsuario, listarRoles, listarUsuarios } from './usuarios.service';
-import type { EstadoUsuario, Rol, Usuario, UsuarioInput } from './usuarios.types';
+import { cambiarEstadoUsuario, crearUsuario, editarUsuario, listarRoles, listarUsuarios } from '../../api/usuarios';
+import type { EstadoUsuario, Rol, Usuario, UsuarioInput } from '../../types/usuarios';
 import { useAuth } from '../../context/AuthContext';
 import { esAdministrador } from '../../utils/sesion';
 
