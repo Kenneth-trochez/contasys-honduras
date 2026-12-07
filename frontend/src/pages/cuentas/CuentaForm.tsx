@@ -38,11 +38,16 @@ const CuentaForm = ({ cuentaInicial, cuentas, enviando, onGuardar, onCancelar }:
       ((c.estado === 'Activo' && !c.aceptaMovimientos) || c.idCuenta === cuentaInicial?.idCuentaPadre)
   );
 
-  const valido = codigo.trim() !== '' && nombre.trim() !== '';
+  const [errores, setErrores] = useState<{ codigo?: string; nombre?: string }>({});
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    if (!valido || enviando) return;
+    if (enviando) return;
+    const encontrados: { codigo?: string; nombre?: string } = {};
+    if (!codigo.trim()) encontrados.codigo = 'El código de la cuenta es obligatorio.';
+    if (!nombre.trim()) encontrados.nombre = 'El nombre de la cuenta es obligatorio.';
+    setErrores(encontrados);
+    if (encontrados.codigo || encontrados.nombre) return;
     onGuardar({
       codigo: codigo.trim(),
       nombre: nombre.trim(),
@@ -55,7 +60,7 @@ const CuentaForm = ({ cuentaInicial, cuentas, enviando, onGuardar, onCancelar }:
   };
 
   return (
-    <form className="card" onSubmit={enviar}>
+    <form className="card" onSubmit={enviar} noValidate>
       <div className="card-header">
         <h3 className="card-title">{cuentaInicial ? 'Editar cuenta' : 'Nueva cuenta'}</h3>
       </div>
@@ -66,22 +71,26 @@ const CuentaForm = ({ cuentaInicial, cuentas, enviando, onGuardar, onCancelar }:
             <label className="form-label" htmlFor="cuenta-codigo">Código *</label>
             <input
               id="cuenta-codigo"
-              className="form-control"
+              className={`form-control ${errores.codigo ? 'is-invalid' : ''}`}
               value={codigo}
-              onChange={(e) => setCodigo(e.target.value)}
+              onChange={(e) => { setCodigo(e.target.value); setErrores((x) => ({ ...x, codigo: undefined })); }}
               placeholder="Ej: 1.1.01"
+              aria-describedby="cuenta-codigo-error"
             />
+            <div id="cuenta-codigo-error" className="invalid-feedback">{errores.codigo}</div>
           </div>
 
           <div className="col-md-8">
             <label className="form-label" htmlFor="cuenta-nombre">Nombre *</label>
             <input
               id="cuenta-nombre"
-              className="form-control"
+              className={`form-control ${errores.nombre ? 'is-invalid' : ''}`}
               value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
+              onChange={(e) => { setNombre(e.target.value); setErrores((x) => ({ ...x, nombre: undefined })); }}
               placeholder="Ej: Caja general"
+              aria-describedby="cuenta-nombre-error"
             />
+            <div id="cuenta-nombre-error" className="invalid-feedback">{errores.nombre}</div>
           </div>
 
           <div className="col-md-6">
@@ -153,14 +162,14 @@ const CuentaForm = ({ cuentaInicial, cuentas, enviando, onGuardar, onCancelar }:
         </div>
 
         {!cuentaInicial && (
-          <p className="text-muted small mt-3 mb-0">
+          <p className="text-body-secondary small mt-3 mb-0">
             Al guardar, la cuenta se crea con estado Activo.
           </p>
         )}
       </div>
 
       <div className="card-footer d-flex gap-2">
-        <button type="submit" className="btn btn-primary" disabled={!valido || enviando}>
+        <button type="submit" className="btn btn-primary" disabled={enviando}>
           {enviando ? 'Guardando...' : 'Guardar'}
         </button>
         <button type="button" className="btn btn-outline-secondary" onClick={onCancelar} disabled={enviando}>

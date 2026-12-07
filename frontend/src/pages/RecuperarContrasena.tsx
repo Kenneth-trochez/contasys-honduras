@@ -14,6 +14,7 @@ export function RecuperarContrasenaPage() {
   const [confirmarPassword, setConfirmarPassword] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
+  const [errorCorreo, setErrorCorreo] = useState('');
   const [loading, setLoading] = useState(false);
 
   const mensajeError = (err: unknown) =>
@@ -21,8 +22,19 @@ export function RecuperarContrasenaPage() {
 
   const solicitarPin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading) return;
     setError('');
     setMensaje('');
+    const correo = email.trim();
+    if (!correo) {
+      setErrorCorreo('Escribe el correo de tu cuenta.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+      setErrorCorreo('El correo electrónico no tiene un formato válido.');
+      return;
+    }
+    setErrorCorreo('');
     setLoading(true);
     try {
       const response = await solicitarRecuperacion({ email: email.trim().toLowerCase() });
@@ -37,6 +49,7 @@ export function RecuperarContrasenaPage() {
 
   const cambiarPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading) return;
     setError('');
     setMensaje('');
 
@@ -81,10 +94,11 @@ export function RecuperarContrasenaPage() {
             <h1 className="login-title">Recuperar contraseña</h1>
             <p className="login-sub">Ingresa el correo asociado a tu cuenta. Te enviaremos un PIN de recuperación.</p>
             {error && <div className="alert alert-danger" role="alert">{error}</div>}
-            <form onSubmit={solicitarPin}>
+            <form onSubmit={solicitarPin} noValidate>
               <div className="mb-3">
                 <label className="form-label" htmlFor="recovery-email">Correo electrónico</label>
-                <input id="recovery-email" className="form-control" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                <input id="recovery-email" className={`form-control ${errorCorreo ? 'is-invalid' : ''}`} type="email" autoComplete="email" value={email} aria-describedby="recovery-email-error" onChange={(event) => { setEmail(event.target.value); setErrorCorreo(''); setError(''); }} />
+                <div id="recovery-email-error" className="invalid-feedback">{errorCorreo}</div>
               </div>
               <button className="btn btn-primary w-100" type="submit" disabled={loading}>
                 {loading ? 'Enviando...' : 'Enviar PIN de recuperación'}
@@ -99,18 +113,18 @@ export function RecuperarContrasenaPage() {
             <p className="login-sub">Introduce el PIN enviado a {email} y establece tu nueva contraseña.</p>
             {mensaje && <div className="alert alert-info" role="status">{mensaje}</div>}
             {error && <div className="alert alert-danger" role="alert">{error}</div>}
-            <form onSubmit={cambiarPassword}>
+            <form onSubmit={cambiarPassword} noValidate>
               <div className="mb-3">
                 <label className="form-label" htmlFor="recovery-pin">PIN de seis dígitos</label>
-                <input id="recovery-pin" className="form-control" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))} required />
+                <input id="recovery-pin" className="form-control" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={pin} onChange={(event) => { setPin(event.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }} />
               </div>
               <div className="mb-3">
                 <label className="form-label" htmlFor="new-password">Nueva contraseña</label>
-                <input id="new-password" className="form-control" type="password" autoComplete="new-password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
+                <input id="new-password" className="form-control" type="password" autoComplete="new-password" value={password} onChange={(event) => { setPassword(event.target.value); setError(''); }} />
               </div>
               <div className="mb-3">
                 <label className="form-label" htmlFor="confirm-password">Confirmar nueva contraseña</label>
-                <input id="confirm-password" className="form-control" type="password" autoComplete="new-password" minLength={8} value={confirmarPassword} onChange={(event) => setConfirmarPassword(event.target.value)} required />
+                <input id="confirm-password" className="form-control" type="password" autoComplete="new-password" value={confirmarPassword} onChange={(event) => { setConfirmarPassword(event.target.value); setError(''); }} />
               </div>
               <button className="btn btn-primary w-100" type="submit" disabled={loading}>
                 {loading ? 'Actualizando...' : 'Cambiar contraseña'}

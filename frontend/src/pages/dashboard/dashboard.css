@@ -54,3 +54,10 @@
   .dashboard-account-grid { gap: .55rem; }
   .dashboard-account-grid div { padding: .7rem; }
 }
+
+/* Indicador sin datos: el texto "No disponible" se muestra más pequeño que una cifra. */
+.dashboard-page .dashboard-kpi strong.kpi-nd,
+.dashboard-page .dashboard-movement-total.kpi-nd {
+  font-size: 1.35rem;
+  line-height: 1.3;
+}

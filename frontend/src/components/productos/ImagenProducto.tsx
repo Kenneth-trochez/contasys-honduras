@@ -14,7 +14,7 @@ const ImagenProducto = ({ url, alt, tamano }: Props) => {
   if (!url || fallo === url) {
     return (
       <div
-        className="d-flex align-items-center justify-content-center rounded border bg-body-secondary text-secondary flex-shrink-0"
+        className="d-flex align-items-center justify-content-center rounded border bg-body-secondary text-body-secondary flex-shrink-0"
         style={{ width: tamano, height: tamano }}
         role="img"
         aria-label="Sin imagen"

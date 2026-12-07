@@ -37,7 +37,7 @@ const TablaProductos = ({ productos, cargando, puedeGestionar, onCambiarEstado }
             </tr>
           ) : productos.length === 0 ? (
             <tr>
-              <td colSpan={columnas} className="text-center text-secondary py-4">
+              <td colSpan={columnas} className="text-center text-body-secondary py-4">
                 No hay productos con los filtros aplicados.
               </td>
             </tr>

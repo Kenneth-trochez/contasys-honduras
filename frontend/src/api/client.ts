@@ -42,10 +42,17 @@ client.interceptors.response.use(
       window.dispatchEvent(new Event('contasys:unauthorized'));
     }
 
-    const data = error.response?.data;
+    // Sin respuesta: el backend está apagado o no hay red. Axios solo diría "Network Error" (en inglés).
+    if (!error.response) {
+      return Promise.reject(
+        new ApiError('No se pudo conectar con el servidor. Verifica que el backend esté encendido.', 0),
+      );
+    }
+
+    const data = error.response.data;
     return Promise.reject(
       new ApiError(
-        data?.message || data?.mensaje || error.message || 'Error al procesar la solicitud',
+        data?.message || data?.mensaje || 'Error al procesar la solicitud.',
         status ?? 500,
         Array.isArray(data?.errors) ? data.errors : undefined,
       ),
