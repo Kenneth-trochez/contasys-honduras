@@ -108,6 +108,7 @@ export function FormularioTercero() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setServerError('');
     if (!validar()) return;
 
@@ -133,7 +134,10 @@ export function FormularioTercero() {
         await crearTercero(payload);
       }
 
-      navigate('/terceros');
+      const nombre = payload.nombre_razon_social;
+      navigate('/terceros', {
+        state: { exito: esEditar ? `Tercero «${nombre}» actualizado correctamente.` : `Tercero «${nombre}» creado correctamente.` },
+      });
     } catch (err: unknown) {
       const errores = err instanceof ApiError && err.errors?.length ? err.errors.join('. ') : '';
       setServerError(errores || (err instanceof Error ? err.message : 'Error al guardar el tercero.'));
