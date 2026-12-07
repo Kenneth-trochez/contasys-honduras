@@ -96,7 +96,8 @@ export const useFormularioProducto = (idProducto?: string) => {
       try {
         await subirImagenProducto(guardado.idProducto, archivo);
       } catch (e) {
-        // El producto ya quedó guardado: se sigue en su edición para reintentar la imagen.
+
+        setEnviando(false);
         const aviso = `Producto ${accion}, pero la imagen no se pudo subir: ${mensajeDeError(e, 'error desconocido')}`;
         navigate(`/productos/${guardado.idProducto}/editar`, { state: { aviso }, replace: true });
         return;
