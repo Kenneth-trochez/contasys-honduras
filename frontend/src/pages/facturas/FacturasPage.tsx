@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import BadgeEstadoFactura from '../../components/BadgeEstadoFactura';
 import { useAuth } from '../../context/AuthContext';
 import { listarTerceros } from '../../api/terceros';
 import { puedeGestionarFacturas } from '../../utils/sesion';
@@ -250,9 +251,7 @@ const FacturasPage = () => {
                           <td className="text-end text-nowrap">{formatearMonto(factura.impuesto_isv)}</td>
                           <td className="text-end text-nowrap"><strong>{formatearMonto(factura.total)}</strong></td>
                           <td>
-                            <span className={`badge ${factura.estado === 'Anulada' ? 'text-bg-danger' : factura.estado === 'Pagada' ? 'text-bg-success' : 'text-bg-warning'}`}>
-                              {factura.estado}
-                            </span>
+                            <BadgeEstadoFactura estado={factura.estado} />
                           </td>
                           {puedeGestionar && (
                             <td className="text-end text-nowrap">
