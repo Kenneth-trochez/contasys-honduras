@@ -54,9 +54,26 @@ const CuentasPage = () => {
     }
   }, []);
 
+  // Carga inicial: abre las cuentas de nivel 1 para ver también el nivel 2.
+  // cargarDatos se usa después para recargar tras guardar o cambiar el estado.
   useEffect(() => {
-    void cargarDatos(true);
-  }, [cargarDatos]);
+    let vigente = true;
+    listarCuentas()
+      .then((datos) => {
+        if (!vigente) return;
+        setCuentas(datos);
+        setExpandidas(new Set(datos.filter((c) => c.nivel === 1).map((c) => c.idCuenta)));
+      })
+      .catch((error: unknown) => {
+        if (vigente) setErrorCarga(mensajeDeError(error));
+      })
+      .finally(() => {
+        if (vigente) setCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   const hayFiltro = buscar.trim() !== '' || filtroTipo !== '' || filtroEstado !== '';
 

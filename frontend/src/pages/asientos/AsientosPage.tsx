@@ -49,9 +49,25 @@ const AsientosPage = () => {
     }
   }, []);
 
+  // Carga inicial. cargarDatos se usa después para recargar tras guardar.
   useEffect(() => {
-    void cargarDatos();
-  }, [cargarDatos]);
+    let vigente = true;
+    Promise.all([listarAsientos(), listarCuentas()])
+      .then(([listaAsientos, listaCuentas]) => {
+        if (!vigente) return;
+        setAsientos(listaAsientos);
+        setCuentas(listaCuentas);
+      })
+      .catch((error: unknown) => {
+        if (vigente) setErrorCarga(mensajeDeError(error));
+      })
+      .finally(() => {
+        if (vigente) setCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!mensaje) return;
