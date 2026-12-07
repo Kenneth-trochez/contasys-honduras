@@ -1,0 +1,56 @@
+.dashboard-page { padding-bottom: 1.5rem; }
+.dashboard-content { color: var(--bs-body-color); }
+.dashboard-kpi {
+  min-height: 126px; border-radius: 12px; padding: 1.1rem 1.2rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  color: #fff; box-shadow: 0 5px 18px rgba(20, 30, 50, .10);
+}
+.dashboard-kpi div { display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
+.dashboard-kpi span { font-size: .85rem; opacity: .92; }
+.dashboard-kpi strong { font-size: 1.85rem; line-height: 1.15; font-weight: 750; }
+.dashboard-kpi small { font-size: .75rem; opacity: .88; }
+.dashboard-kpi > i { font-size: 2.25rem; opacity: .72; }
+.kpi-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.kpi-green { background: linear-gradient(135deg, #159a68, #087f5b); }
+.kpi-purple { background: linear-gradient(135deg, #7950c7, #5f3aa8); }
+.kpi-orange { background: linear-gradient(135deg, #e58b22, #c66a0a); }
+.dashboard-card { border: 1px solid var(--bs-border-color); border-radius: 11px; overflow: hidden; box-shadow: 0 3px 14px rgba(20, 30, 50, .045); }
+.dashboard-card .card-header { background: transparent; padding: 1rem 1.1rem; }
+.dashboard-card .card-header h5 { font-size: .98rem; font-weight: 650; }
+.dashboard-chart { min-height: 235px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; align-items: end; }
+.dashboard-bar-column { height: 210px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5rem; }
+.dashboard-bar-column > strong { font-size: .7rem; color: var(--bs-secondary-color); font-weight: 600; white-space: nowrap; }
+.dashboard-bar-column > span { text-transform: capitalize; color: var(--bs-secondary-color); font-size: .8rem; }
+.dashboard-bar-track { width: min(54px, 70%); height: 145px; border-radius: 8px 8px 3px 3px; background: var(--bs-tertiary-bg); display: flex; align-items: flex-end; overflow: hidden; }
+.dashboard-bar { width: 100%; min-height: 0; background: linear-gradient(180deg, #60a5fa, #2563eb); border-radius: 8px 8px 2px 2px; transition: height .25s ease; }
+.dashboard-movement-total { font-size: 2rem; font-weight: 750; margin: .3rem 0 1rem; }
+.dashboard-movement-total span { font-size: .85rem; font-weight: 400; color: var(--bs-secondary-color); }
+.dashboard-progress { display: flex; height: 12px; width: 100%; border-radius: 20px; overflow: hidden; background: var(--bs-tertiary-bg); }
+.dashboard-progress span { display: block; height: 100%; }
+.movement-entry, .legend-entry { background: #16a36a; }
+.movement-exit, .legend-exit { background: #3b82f6; }
+.movement-adjust, .legend-adjust { background: #f59e0b; }
+.dashboard-legend { display: grid; gap: .65rem; margin-top: 1.2rem; }
+.dashboard-legend span { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+.dashboard-legend b { margin-left: auto; }
+.dashboard-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dashboard-account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.dashboard-account-grid div { background: var(--bs-tertiary-bg); border-radius: 9px; padding: .9rem; display: flex; flex-direction: column; gap: .3rem; }
+.dashboard-account-grid span { color: var(--bs-secondary-color); font-size: .8rem; }
+.dashboard-account-grid strong { font-size: 1.5rem; }
+.dashboard-table th { color: var(--bs-secondary-color); font-size: .76rem; font-weight: 650; white-space: nowrap; }
+.dashboard-table td { font-size: .86rem; }
+.dashboard-table small { font-size: .72rem; }
+.dashboard-footnote { font-size: .76rem; color: var(--bs-secondary-color); }
+.dashboard-alert { font-size: .85rem; }
+.dashboard-spin { display: inline-block; animation: dashboard-rotate .8s linear infinite; }
+@keyframes dashboard-rotate { to { transform: rotate(360deg); } }
+@media (max-width: 575.98px) {
+  .dashboard-kpi { min-height: 112px; padding: .9rem; }
+  .dashboard-kpi strong { font-size: 1.55rem; }
+  .dashboard-kpi > i { font-size: 1.8rem; }
+  .dashboard-chart { gap: .3rem; }
+  .dashboard-bar-column > strong { font-size: .58rem; }
+  .dashboard-account-grid { gap: .55rem; }
+  .dashboard-account-grid div { padding: .7rem; }
+}

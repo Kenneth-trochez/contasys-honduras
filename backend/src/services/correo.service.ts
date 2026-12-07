@@ -44,11 +44,26 @@ export const enviarCorreo = async ({ para, asunto, texto, html }: OpcionesCorreo
   const remitente = process.env.MAIL_FROM || variableRequerida('MAIL_USER');
 
   try {
-    await transport.sendMail({ from: remitente, to: para, subject: asunto, text: texto, html });
-  } catch (error) {
-    // Se registra solo el código del error: el mensaje original puede incluir usuario o servidor.
-    const codigo = (error as { code?: string }).code ?? 'DESCONOCIDO';
-    console.error(`Error al enviar correo (${codigo})`);
-    throw new ErrorNegocio(502, 'No se pudo enviar el correo');
-  }
+  const info = await transport.sendMail({
+    from: remitente,
+    to: para,
+    subject: asunto,
+    text: texto,
+    html,
+  });
+
+  console.log('Resultado del envío de correo:', {
+    accepted: info.accepted,
+    rejected: info.rejected,
+    messageId: info.messageId,
+    response: info.response,
+  });
+
+} catch (error) {
+  const codigo = (error as { code?: string }).code ?? 'DESCONOCIDO';
+
+  console.error(`Error al enviar correo (${codigo}):`, error);
+
+  throw new ErrorNegocio(502, 'No se pudo enviar el correo');
+}
 };

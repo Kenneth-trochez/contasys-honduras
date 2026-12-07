@@ -45,6 +45,7 @@ const authorize = (...rolesPermitidos: number[]) => {
  *                   email: "oscar@contasys.hn"
  *                   id_rol: 1
  *                   estado: "Activo"
+ *                   fecha_creacion: "2026-11-30T10:00:00.000Z"
  *       401:
  *         description: No autorizado, falta token o token inválido
  *       403:
@@ -55,7 +56,7 @@ const authorize = (...rolesPermitidos: number[]) => {
 // 1. GET /api/usuarios - Solo Admin
 router.get('/', authMiddleware, authorize(1), async (_req: Request, res: Response): Promise<void> => {
   try {
-    const [usuarios] = await sequelize.query('SELECT id_usuario, nombre_completo, email, id_rol, estado FROM usuarios');
+    const [usuarios] = await sequelize.query('SELECT id_usuario, nombre_completo, email, id_rol, estado, fecha_creacion FROM usuarios');
     res.json({ ok: true, usuarios });
   } catch (e) {
     res.status(500).json({ ok: false, message: mensajeError(e) });
@@ -94,7 +95,7 @@ router.get('/', authMiddleware, authorize(1), async (_req: Request, res: Respons
  *       403:
  *         description: Acceso denegado, se requiere rol de Administrador
  *       409:
- *         description: Email duplicado
+ *         description: Correo ya registrado por otro usuario
  *       500:
  *         description: Error del servidor
  */
@@ -106,12 +107,16 @@ router.post('/', authMiddleware, authorize(1), async (req: Request, res: Respons
       res.status(400).json({ ok: false, message: 'Faltan datos' });
       return;
     }
+    if (password.length < 8) {
+      res.status(400).json({ ok: false, message: 'La contraseña debe tener al menos 8 caracteres' });
+      return;
+    }
     const [existe] = await sequelize.query(
       `SELECT id_usuario FROM usuarios WHERE email = :email`,
       { replacements: { email } }
     );
     if ((existe as any[]).length > 0) {
-      res.status(409).json({ ok: false, message: 'Email duplicado' });
+      res.status(409).json({ ok: false, message: 'Ya existe un usuario con ese correo electrónico' });
       return;
     }
     const hash = await bcrypt.hash(password, 10);
@@ -159,7 +164,7 @@ router.post('/', authMiddleware, authorize(1), async (req: Request, res: Respons
  *       403:
  *         description: Acceso denegado, se requiere rol de Administrador
  *       409:
- *         description: Email duplicado
+ *         description: Correo ya registrado por otro usuario
  *       500:
  *         description: Error del servidor
  */
@@ -177,7 +182,7 @@ router.put('/:id', authMiddleware, authorize(1), async (req: Request, res: Respo
       { replacements: { email, id } }
     );
     if ((existe as any[]).length > 0) {
-      res.status(409).json({ ok: false, message: 'Email duplicado' });
+      res.status(409).json({ ok: false, message: 'Ya existe un usuario con ese correo electrónico' });
       return;
     }
     await sequelize.query(
